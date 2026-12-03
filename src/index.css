@@ -1,10 +1,10 @@
 :root {
-  --bg: #0b0b0d;
-  --bg-soft: #141418;
-  --fg: #f4f4f5;
-  --muted: #8a8a93;
-  --red: #e10600;
-  --red-glow: rgba(225, 6, 0, 0.55);
+  --bg: #ffffff;
+  --bg-soft: #f7f7f8;
+  --fg: #172033;
+  --muted: #626b7a;
+  --red: #d90000;
+  --red-glow: rgba(217, 0, 0, 0.22);
 
   --font-body: 'Saira', system-ui, sans-serif;
   --font-display: 'Saira Condensed', 'Saira', system-ui, sans-serif;

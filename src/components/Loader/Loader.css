@@ -1,8 +1,20 @@
+/* ---------- LOADER ---------- */
 .loader {
+  /* Original dark loading screen theme */
+  --bg: #0b0b0d;
+  --bg-soft: #141418;
+  --fg: #f4f4f5;
+  --muted: #8a8a93;
+  --red: #e10600;
+  --red-glow: rgba(225, 6, 0, 0.55);
+
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--bg);
+
+  background: #0b0b0d;
+  color: var(--fg);
+
   pointer-events: none;
 }
 
@@ -14,16 +26,20 @@
   overflow: visible;
 }
 
-/* ---------- car ---------- */
+/* ---------- F1 RACING CAR ---------- */
 .top-car {
-  filter: drop-shadow(0 0 10px rgba(225, 6, 0, 0.45));
+  filter:
+    drop-shadow(0 0 8px rgba(225, 6, 0, 0.45))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+
+  transform-origin: center;
 }
 
 .top-car__tail {
-  filter: drop-shadow(0 0 4px #ff2a1f);
+  filter: drop-shadow(0 0 5px #ff2020);
 }
 
-/* ---------- tyre smoke ---------- */
+/* ---------- TYRE SMOKE ---------- */
 .loader__puff {
   fill: rgba(200, 200, 212, 0.22);
   transform-box: fill-box;
@@ -36,13 +52,14 @@
     transform: scale(1);
     opacity: 1;
   }
+
   to {
     transform: scale(4.5);
     opacity: 0;
   }
 }
 
-/* ---------- SAE badge inside the donut ---------- */
+/* ---------- SAE BADGE ---------- */
 .loader__badge-sae {
   font-family: var(--font-display);
   font-weight: 800;
