@@ -73,7 +73,7 @@ export default function Loader({ onDone }) {
     const wobble = Math.sin(loopT * 30) * 3 * drift
     const angle = heading - (MAX_DRIFT_DEG + wobble) * drift
 
-    carRef.current.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle}) scale(1.25)`)
+    carRef.current.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle}) scale(0.75)`)
 
     for (const mark of marksRef.current.children) {
       const len = mark.getTotalLength()
