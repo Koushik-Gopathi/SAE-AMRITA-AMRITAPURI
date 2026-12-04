@@ -741,3 +741,74 @@ img {
     animation: none;
   }
 }
+/* ---------- VENTURES TIMELINE ANIMATIONS ---------- */
+
+.ventures-section .timeline {
+  position: relative;
+}
+
+/* Timeline cards */
+.ventures-section .timeline__card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid rgba(23, 32, 51, 0.09);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(23, 32, 51, 0.045);
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+  will-change: transform, opacity;
+}
+
+/* Red accent on the left */
+.ventures-section .timeline__card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 10px;
+  background: #D90000;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s ease;
+}
+
+/* Hover effect */
+.ventures-section .timeline__card:hover {
+  border-color: rgba(217, 0, 0, 0.25);
+  box-shadow: 0 16px 38px rgba(23, 32, 51, 0.09);
+  transform: translateY(-4px);
+}
+
+.ventures-section .timeline__card:hover::before {
+  transform: scaleY(1);
+}
+
+/* Timeline dots */
+.ventures-section .timeline__dot {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* Event date */
+.ventures-section .timeline__date {
+  color: #D90000;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .ventures-section .timeline__card,
+  .ventures-section .timeline__dot {
+    will-change: auto;
+  }
+
+  .ventures-section .timeline__card:hover {
+    transform: none;
+  }
+}

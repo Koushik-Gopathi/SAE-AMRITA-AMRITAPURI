@@ -128,8 +128,8 @@ export default function Loader({ onDone }) {
       <svg className="loader__stage" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet">
         <defs>
           <radialGradient id="loader-floor" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#1a1a20" />
-            <stop offset="100%" stopColor="#0b0b0d" stopOpacity="0" />
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -144,7 +144,7 @@ export default function Loader({ onDone }) {
         {/* tyre marks, drawn in as the car goes round */}
         <g ref={marksRef} className="loader__marks">
           {MARKS.map((d) => (
-            <path key={d} d={d} fill="none" stroke="#26262d" strokeWidth="8" strokeLinecap="round" />
+            <path key={d} d={d} fill="none" stroke="#eeeeee" strokeWidth="8" strokeLinecap="round" />
           ))}
         </g>
 
