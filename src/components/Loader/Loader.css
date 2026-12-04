@@ -1,20 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
 /* ---------- LOADER ---------- */
 .loader {
-  /* Original dark loading screen theme */
-  --bg: #0b0b0d;
-  --bg-soft: #141418;
-  --fg: #f4f4f5;
-  --muted: #8a8a93;
-  --red: #e10600;
-  --red-glow: rgba(225, 6, 0, 0.55);
+  --bg: #ffffff;
+  --bg-soft: #f7f7f8;
+  --fg: #172033;
+  --muted: #626b7a;
+  --red: #d90000;
+  --red-glow: rgba(217, 0, 0, 0.22);
+
+  --loader-text: 'Manrope', sans-serif;
+  --loader-display: 'Exo 2', sans-serif;
 
   position: fixed;
   inset: 0;
   z-index: 100;
-
-  background: #0b0b0d;
+  background: #ffffff;
   color: var(--fg);
-
   pointer-events: none;
 }
 
@@ -29,8 +31,8 @@
 /* ---------- F1 RACING CAR ---------- */
 .top-car {
   filter:
-    drop-shadow(0 0 8px rgba(225, 6, 0, 0.45))
-    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85));
+    drop-shadow(0 0 8px rgba(225, 6, 0, 0.35))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
 
   transform-origin: center;
 }
@@ -41,7 +43,7 @@
 
 /* ---------- TYRE SMOKE ---------- */
 .loader__puff {
-  fill: rgba(200, 200, 212, 0.22);
+  fill: rgba(100, 100, 110, 0.16);
   transform-box: fill-box;
   transform-origin: center;
   animation: puff 0.9s ease-out forwards;
@@ -61,8 +63,8 @@
 
 /* ---------- SAE BADGE ---------- */
 .loader__badge-sae {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--loader-display);
+  font-weight: 900;
   font-size: 92px;
   letter-spacing: 6px;
   fill: var(--fg);
@@ -70,7 +72,8 @@
 }
 
 .loader__badge-sub {
-  font-family: var(--font-body);
+  font-family: var(--loader-text);
+  font-weight: 900;
   font-size: 16px;
   letter-spacing: 12px;
   fill: var(--red);

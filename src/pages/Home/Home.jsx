@@ -1,5 +1,11 @@
-import { lazy, Suspense } from 'react'
+
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
+
 import Nav from '../../components/Nav/Nav.jsx'
 import About from '../../sections/About.jsx'
 import Projects from '../../sections/Projects.jsx'
@@ -7,10 +13,12 @@ import Ventures from '../../sections/Ventures.jsx'
 import Triumphs from '../../sections/Triumphs.jsx'
 import Team from '../../sections/Team.jsx'
 import Contact from '../../sections/Contact.jsx'
+
 import '../../sections/sections.css'
 import './Home.css'
 
-// Loaded lazily so three.js doesn't bloat the initial bundle.
+gsap.registerPlugin(ScrollTrigger)
+
 const Car3D = lazy(() => import('../../components/Car3D/Car3D.jsx'))
 
 const TITLE = ['SAE', 'WEBSITE']
@@ -18,18 +26,136 @@ const MARQUEE = ['Design', 'Build', 'Race', 'Repeat', 'Since 2009', 'Amritapuri'
 const EASE = [0.22, 1, 0.36, 1]
 
 export default function Home({ ready }) {
-  // Everything waits until the loader has finished.
+  const pageRef = useRef(null)
   const state = ready ? 'shown' : 'hidden'
 
+  useEffect(() => {
+    if (!ready || !pageRef.current) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+
+    // LENIS: Smooth scrolling
+    const lenis = new Lenis({
+      lerp: 0.08,
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1,
+      anchors: true
+    })
+
+    const updateLenis = (time) => {
+      lenis.raf(time * 1000)
+    }
+
+    lenis.on('scroll', ScrollTrigger.update)
+    gsap.ticker.add(updateLenis)
+
+    // GSAP scroll animations
+    const ctx = gsap.context(() => {
+
+      // 1. Section reveal animations
+      const sections = gsap.utils.toArray('[data-scroll-reveal]')
+
+      sections.forEach((section) => {
+        gsap.fromTo(
+          section,
+          {
+            autoAlpha: 0,
+            y: 45
+          },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 85%',
+              once: true
+            }
+          }
+        )
+
+        // 2. Staggered card animations
+        const cards = section.querySelectorAll(
+          'article, [class*="card"]:not(.timeline__card)'
+        )
+
+        if (cards.length) {
+          gsap.fromTo(
+            cards,
+            {
+              autoAlpha: 0,
+              y: 25
+            },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.75,
+              stagger: 0.13,
+              ease: 'power2.out',
+              scrollTrigger: {
+                trigger: section,
+                start: 'top 78%',
+                once: true
+              }
+            }
+          )
+        }
+      })
+
+      // 3. Subtle background parallax
+      gsap.to('.home__grid', {
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.home',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1
+        }
+      })
+
+      // 4. Red scroll progress indicator
+      gsap.to('.scroll-progress__bar', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: 'top top',
+          end: () => ScrollTrigger.maxScroll(window),
+          scrub: 0.3
+        }
+      })
+
+      ScrollTrigger.refresh()
+    }, pageRef)
+
+    return () => {
+      ctx.revert()
+      gsap.ticker.remove(updateLenis)
+      lenis.off('scroll', ScrollTrigger.update)
+      lenis.destroy()
+    }
+  }, [ready])
+
   return (
-    <>
+    <div ref={pageRef} className="site-scroll-root">
+
+      {/* Scroll progress indicator */}
+      <div className="scroll-progress" aria-hidden="true">
+        <div className="scroll-progress__bar" />
+      </div>
+
       <Nav ready={ready} />
 
+      {/* HERO */}
       <div className="home" id="home">
         <div className="home__grid" aria-hidden />
         <div className="home__glow" aria-hidden />
 
-        {/* Interactive 3D F1 car (right side) */}
         <motion.div
           className="home__model"
           initial="hidden"
@@ -40,7 +166,10 @@ export default function Home({ ready }) {
           }}
           transition={{ duration: 1, ease: EASE, delay: 0.6 }}
         >
-          <Suspense fallback={null}>{ready && <Car3D />}</Suspense>
+          <Suspense fallback={null}>
+            {ready && <Car3D />}
+          </Suspense>
+
           <span className="home__model-hint">
             Drag to rotate · Click to rev &amp; change livery
           </span>
@@ -102,8 +231,8 @@ export default function Home({ ready }) {
             }}
             transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
           >
-            Engineering the future of mobility — designed, built and raced by students of
-            Amrita Vishwa Vidyapeetham since 2009.
+            Engineering the future of mobility — designed, built and raced by
+            students of Amrita Vishwa Vidyapeetham since 2009.
           </motion.p>
 
           <motion.div
@@ -150,12 +279,31 @@ export default function Home({ ready }) {
         </div>
       </div>
 
-      <About />
-      <Projects />
-      <Ventures />
-      <Triumphs />
-      <Team />
-      <Contact />
-    </>
+      {/* SCROLL ANIMATED SECTIONS */}
+      <div data-scroll-reveal>
+        <About />
+      </div>
+
+      <div data-scroll-reveal>
+        <Projects />
+      </div>
+
+      <div data-scroll-reveal>
+        <Ventures />
+      </div>
+
+      <div data-scroll-reveal>
+        <Triumphs />
+      </div>
+
+      <div data-scroll-reveal>
+        <Team />
+      </div>
+
+      <div data-scroll-reveal>
+        <Contact />
+      </div>
+
+    </div>
   )
 }
