@@ -1,13 +1,81 @@
-:root {
-  --bg: #ffffff;
-  --bg-soft: #f7f7f8;
-  --fg: #172033;
-  --muted: #626b7a;
+:root,
+[data-theme='dark'] {
+  --bg: #0B0B0D;
+  --bg-secondary: #121214;
+  --bg-soft: #1A1A1D;
+  --bg-elevated: #222226;
+  --bg-hover: #27272C;
+
+  --fg: #F5F5F5;
+  --fg-secondary: #B5B5B8;
+  --muted: #85858B;
+
+  --border: #303035;
+  --border-strong: rgba(245, 245, 245, 0.24);
+  --marquee-stroke: rgba(245, 245, 245, 0.34);
+
   --red: #d90000;
-  --red-glow: rgba(217, 0, 0, 0.22);
+  --red-glow: rgba(217, 0, 0, 0.28);
+  --hero-glow: rgba(217, 0, 0, 0.14);
+  --grid-line: rgba(255, 255, 255, 0.035);
+
+  --nav-bg: #d90000;
+  --nav-scrolled-bg: rgba(18, 18, 20, 0.94);
+  --nav-drawer-bg: rgba(18, 18, 20, 0.98);
+  --nav-scrolled-link: #B5B5B8;
+
+  --tag-bg: rgba(18, 18, 20, 0.9);
+  --timeline-card-bg: #1A1A1D;
+  --ghost-hover: rgba(255, 255, 255, 0.07);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 18px 40px rgba(0, 0, 0, 0.5);
+  --shadow-nav: 0 8px 28px rgba(0, 0, 0, 0.38);
+
+  --loader-bg: #0B0B0D;
+  --loader-floor: #141418;
+  --loader-marks: #26262B;
+  --loader-puff: rgba(210, 210, 220, 0.14);
 
   --font-body: 'Saira', system-ui, sans-serif;
   --font-display: 'Saira Condensed', 'Saira', system-ui, sans-serif;
+}
+
+[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-secondary: #ffffff;
+  --bg-soft: #f7f7f8;
+  --bg-elevated: #ffffff;
+  --bg-hover: #eceef2;
+
+  --fg: #172033;
+  --fg-secondary: #4b5563;
+  --muted: #626b7a;
+
+  --border: rgba(23, 32, 51, 0.12);
+  --border-strong: rgba(23, 32, 51, 0.3);
+  --marquee-stroke: rgba(23, 32, 51, 0.38);
+
+  --red: #d90000;
+  --red-glow: rgba(217, 0, 0, 0.22);
+  --hero-glow: rgba(225, 6, 0, 0.08);
+  --grid-line: rgba(0, 0, 0, 0.025);
+
+  --nav-bg: #d90000;
+  --nav-scrolled-bg: rgba(255, 255, 255, 0.94);
+  --nav-drawer-bg: rgba(255, 255, 255, 0.98);
+  --nav-scrolled-link: #343B4A;
+
+  --tag-bg: rgba(255, 255, 255, 0.94);
+  --timeline-card-bg: #ffffff;
+  --ghost-hover: rgba(23, 32, 51, 0.04);
+  --shadow-card: 0 8px 28px rgba(23, 32, 51, 0.045);
+  --shadow-card-hover: 0 16px 38px rgba(23, 32, 51, 0.09);
+  --shadow-nav: 0 4px 20px rgba(23, 32, 51, 0.04);
+
+  --loader-bg: #ffffff;
+  --loader-floor: #ffffff;
+  --loader-marks: #eeeeee;
+  --loader-puff: rgba(100, 100, 110, 0.16);
 }
 
 *,
@@ -30,6 +98,7 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 a {
@@ -44,5 +113,9 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  body {
+    transition: none;
   }
 }

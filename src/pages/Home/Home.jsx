@@ -284,7 +284,7 @@ export default function Home({ ready }) {
         <About />
       </div>
 
-      <div data-scroll-reveal>
+      <div data-scroll-reveal data-band="alt">
         <Projects />
       </div>
 
@@ -292,7 +292,7 @@ export default function Home({ ready }) {
         <Ventures />
       </div>
 
-      <div data-scroll-reveal>
+      <div data-scroll-reveal data-band="alt">
         <Triumphs />
       </div>
 
@@ -300,7 +300,7 @@ export default function Home({ ready }) {
         <Team />
       </div>
 
-      <div data-scroll-reveal>
+      <div data-scroll-reveal data-band="alt">
         <Contact />
       </div>
 
