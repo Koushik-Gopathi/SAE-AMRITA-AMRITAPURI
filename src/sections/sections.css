@@ -52,7 +52,7 @@ img {
 /* ---------- marquee strip ---------- */
 .marquee {
   overflow: hidden;
-  border-block: 1px solid rgba(255, 255, 255, 0.07);
+  border-block: 1px solid rgba(23, 32, 51, 0.12);
   padding: 18px 0;
   background: var(--bg-soft);
 }
@@ -72,7 +72,7 @@ img {
   padding-right: 1.2em;
   white-space: nowrap;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.35);
+  -webkit-text-stroke: 1px rgba(23, 32, 51, 0.38);
 }
 
 .marquee__track span:nth-child(odd) {
@@ -128,7 +128,7 @@ img {
   position: absolute;
   inset: 0;
   z-index: 1;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(23, 32, 51, 0.12);
   background: linear-gradient(200deg, transparent 50%, rgba(225, 6, 0, 0.25));
 }
 
@@ -143,7 +143,7 @@ img {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   margin-top: clamp(48px, 7vw, 88px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(23, 32, 51, 0.12);
 }
 
 .stats__item {
@@ -226,7 +226,7 @@ img {
   display: flex;
   flex-direction: column;
   background: var(--bg-soft);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(23, 32, 51, 0.10);
   transition: border-color 0.3s, transform 0.3s;
 }
 
@@ -258,7 +258,7 @@ img {
   left: 12px;
   top: 12px;
   padding: 5px 10px;
-  background: rgba(11, 11, 13, 0.8);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(6px);
   font-size: 0.7rem;
   letter-spacing: 0.14em;
@@ -296,7 +296,7 @@ img {
 .project__highlights li {
   position: relative;
   padding-left: 18px;
-  color: #c9c9cf;
+  color: #4b5563;
   font-size: 0.92rem;
   line-height: 1.45;
 }
@@ -363,7 +363,7 @@ img {
 }
 
 .timeline__track {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 32, 51, 0.12);
 }
 
 .timeline__fill {
@@ -403,7 +403,7 @@ img {
 .timeline__card {
   padding: 22px 24px;
   background: var(--bg-soft);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(23, 32, 51, 0.10);
   transition: border-color 0.3s, transform 0.3s;
 }
 
@@ -441,7 +441,7 @@ img {
 
 .triumph {
   background: var(--bg-soft);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(23, 32, 51, 0.10);
 }
 
 .triumph__image {
@@ -482,7 +482,7 @@ img {
 }
 
 .triumph p {
-  color: #c9c9cf;
+  color: #4b5563;
   font-size: 0.92rem;
   line-height: 1.6;
 }
@@ -490,7 +490,7 @@ img {
 .triumph__team {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(23, 32, 51, 0.12);
   color: var(--muted) !important;
   font-size: 0.82rem !important;
 }
@@ -566,7 +566,7 @@ img {
   margin: 0 auto 14px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(23, 32, 51, 0.12);
   transition: border-color 0.3s;
 }
 
@@ -622,7 +622,7 @@ img {
   gap: 32px;
   margin-top: clamp(48px, 7vw, 80px);
   padding-top: 32px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(23, 32, 51, 0.12);
 }
 
 .contact__block h3 {
@@ -673,7 +673,7 @@ img {
   gap: 12px;
   margin-top: clamp(64px, 10vw, 120px);
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(23, 32, 51, 0.12);
   color: var(--muted);
   font-size: 0.8rem;
   letter-spacing: 0.12em;
@@ -739,5 +739,76 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .marquee__track {
     animation: none;
+  }
+}
+/* ---------- VENTURES TIMELINE ANIMATIONS ---------- */
+
+.ventures-section .timeline {
+  position: relative;
+}
+
+/* Timeline cards */
+.ventures-section .timeline__card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid rgba(23, 32, 51, 0.09);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(23, 32, 51, 0.045);
+  transition:
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+  will-change: transform, opacity;
+}
+
+/* Red accent on the left */
+.ventures-section .timeline__card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 10px;
+  background: #D90000;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s ease;
+}
+
+/* Hover effect */
+.ventures-section .timeline__card:hover {
+  border-color: rgba(217, 0, 0, 0.25);
+  box-shadow: 0 16px 38px rgba(23, 32, 51, 0.09);
+  transform: translateY(-4px);
+}
+
+.ventures-section .timeline__card:hover::before {
+  transform: scaleY(1);
+}
+
+/* Timeline dots */
+.ventures-section .timeline__dot {
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* Event date */
+.ventures-section .timeline__date {
+  color: #D90000;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .ventures-section .timeline__card,
+  .ventures-section .timeline__dot {
+    will-change: auto;
+  }
+
+  .ventures-section .timeline__card:hover {
+    transform: none;
   }
 }

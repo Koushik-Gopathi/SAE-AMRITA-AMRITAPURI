@@ -1,8 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* ---------- LOADER ---------- */
 .loader {
+  --bg: #ffffff;
+  --bg-soft: #f7f7f8;
+  --fg: #172033;
+  --muted: #626b7a;
+  --red: #d90000;
+  --red-glow: rgba(217, 0, 0, 0.22);
+
+  --loader-text: 'Manrope', sans-serif;
+  --loader-display: 'Exo 2', sans-serif;
+
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--bg);
+  background: #ffffff;
+  color: var(--fg);
   pointer-events: none;
 }
 
@@ -14,18 +28,22 @@
   overflow: visible;
 }
 
-/* ---------- car ---------- */
+/* ---------- F1 RACING CAR ---------- */
 .top-car {
-  filter: drop-shadow(0 0 10px rgba(225, 6, 0, 0.45));
+  filter:
+    drop-shadow(0 0 8px rgba(225, 6, 0, 0.35))
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+
+  transform-origin: center;
 }
 
 .top-car__tail {
-  filter: drop-shadow(0 0 4px #ff2a1f);
+  filter: drop-shadow(0 0 5px #ff2020);
 }
 
-/* ---------- tyre smoke ---------- */
+/* ---------- TYRE SMOKE ---------- */
 .loader__puff {
-  fill: rgba(200, 200, 212, 0.22);
+  fill: rgba(100, 100, 110, 0.16);
   transform-box: fill-box;
   transform-origin: center;
   animation: puff 0.9s ease-out forwards;
@@ -36,16 +54,17 @@
     transform: scale(1);
     opacity: 1;
   }
+
   to {
     transform: scale(4.5);
     opacity: 0;
   }
 }
 
-/* ---------- SAE badge inside the donut ---------- */
+/* ---------- SAE BADGE ---------- */
 .loader__badge-sae {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--loader-display);
+  font-weight: 900;
   font-size: 92px;
   letter-spacing: 6px;
   fill: var(--fg);
@@ -53,7 +72,8 @@
 }
 
 .loader__badge-sub {
-  font-family: var(--font-body);
+  font-family: var(--loader-text);
+  font-weight: 900;
   font-size: 16px;
   letter-spacing: 12px;
   fill: var(--red);

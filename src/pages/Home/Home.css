@@ -1,3 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+/* Font configuration */
+.home,
+.marquee {
+  --home-text: 'Manrope', sans-serif;
+  --home-display: 'Exo 2', sans-serif;
+}
+
 .home {
   position: relative;
   min-height: 100vh;
@@ -5,15 +14,16 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  background: #FFFFFF;
 }
 
-/* faint engineering grid */
+/* Faint engineering grid */
 .home__grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.025) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse at 30% 50%, #000 20%, transparent 75%);
 }
@@ -24,7 +34,7 @@
   height: 60vw;
   right: -20vw;
   top: -10vw;
-  background: radial-gradient(circle, rgba(225, 6, 0, 0.22), transparent 60%);
+  background: radial-gradient(circle, rgba(225, 6, 0, 0.08), transparent 60%);
   filter: blur(40px);
   animation: glow-drift 10s ease-in-out infinite alternate;
 }
@@ -35,73 +45,132 @@
   }
 }
 
-/* ---------- hero ---------- */
+/* ---------- 3D model ---------- */
+
+.home__model {
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  right: clamp(0px, 3vw, 48px);
+  width: 42%;
+  z-index: 1;
+}
+
+.home__model canvas {
+  cursor: grab;
+  touch-action: pan-y; /* lets mobile users still scroll the page */
+}
+
+.home__model canvas:active {
+  cursor: grabbing;
+}
+
+.home__model-hint {
+  position: absolute;
+  right: clamp(16px, 4vw, 48px);
+  bottom: 28px;
+  font-family: var(--home-text);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #555555;
+  pointer-events: none;
+}
+
+/* ---------- Hero ---------- */
+
 .hero {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 110px clamp(16px, 5vw, 64px) 80px;
   max-width: 1200px;
+
+  /* The hero box spans the page and sits above the 3D model, so let
+     pointer events fall through to the canvas; only the buttons need them. */
+  pointer-events: none;
+}
+
+.hero__actions {
+  pointer-events: auto;
+  width: fit-content;
 }
 
 .hero__eyebrow {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: var(--muted);
-  font-size: 0.8rem;
-  letter-spacing: 0.3em;
+  font-family: var(--home-text);
+  font-weight: 600;
+  color: #555555;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   margin-bottom: 20px;
 }
 
 .hero__eyebrow-line {
   width: 40px;
-  height: 2px;
+  height: 4px;
+  border-radius: 999px;
   background: var(--red);
+  flex-shrink: 0;
 }
 
+/* ---------- Main Heading ---------- */
+
 .hero__title {
-  font-family: var(--font-display);
+  font-family: var(--home-display);
   font-weight: 800;
-  font-size: clamp(4rem, 15vw, 11rem);
-  line-height: 0.9;
-  letter-spacing: 0.02em;
+  font-style: normal;
+  text-transform: uppercase;
+  font-size: clamp(2.2rem, 8.5vw, 7rem);
+  line-height: 1.1;
+  letter-spacing: 0;
   display: flex;
   flex-wrap: wrap;
-  column-gap: 0.25em;
+  column-gap: 0.3em;
 }
 
 .hero__word {
   display: inline-flex;
 }
 
-/* each letter slides up from behind this mask */
+/* Individual letter animation */
 .hero__char-mask {
   display: inline-block;
   overflow: hidden;
-  padding-bottom: 0.05em;
+  padding: 0.04em 0.05em 0.06em;
+  margin: -0.04em -0.04em -0.06em 0;
 }
 
 .hero__char {
   display: inline-block;
+  color: #172033;
 }
 
+/* Second word: red fill */
 .hero__char--outline {
-  color: transparent;
-  -webkit-text-stroke: 2px var(--red);
+  color: #D90000;
 }
+
+/* ---------- Subtitle ---------- */
 
 .hero__subtitle {
-  max-width: 520px;
+  font-family: var(--home-text);
+  font-weight: 500;
+  max-width: 540px;
   margin-top: 28px;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.6vw, 1.15rem);
-  line-height: 1.6;
+  color: #555B66;
+  font-size: clamp(1.05rem, 1.7vw, 1.25rem);
+  line-height: 1.75;
 }
+
+/* ---------- Buttons ---------- */
 
 .hero__actions {
   display: flex;
@@ -111,12 +180,15 @@
 }
 
 .btn {
-  padding: 14px 28px;
+  font-family: var(--home-text);
+  font-weight: 700;
+  font-style: normal;
+  padding: 16px 32px;
   font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
+  border-radius: 999px;
   transition: transform 0.25s, background 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 
@@ -124,24 +196,40 @@
   transform: translateY(-2px);
 }
 
+/* Explore Projects */
 .btn--primary {
-  background: var(--red);
-  box-shadow: 0 8px 30px -8px var(--red-glow);
+  background: #D90000;
+  color: #FFFFFF;
+  box-shadow: 0 8px 30px -8px rgba(217, 0, 0, 0.35);
 }
 
 .btn--primary:hover {
-  box-shadow: 0 12px 36px -6px var(--red-glow);
+  box-shadow: 0 12px 36px -6px rgba(217, 0, 0, 0.4);
 }
 
+/* About Us */
 .btn--ghost {
-  border-color: rgba(255, 255, 255, 0.2);
+  color: #172033;
+  background: transparent;
+  border-color: rgba(23, 32, 51, 0.3);
 }
 
 .btn--ghost:hover {
-  border-color: var(--fg);
+  border-color: #172033;
+  background: rgba(23, 32, 51, 0.04);
 }
 
-/* ---------- scroll cue ---------- */
+/* ---------- Marquee ---------- */
+
+.marquee__track span {
+  font-family: var(--home-display);
+  font-weight: 900;
+  font-style: normal;
+  text-transform: uppercase;
+}
+
+/* ---------- Scroll cue ---------- */
+
 .home__scroll {
   position: absolute;
   left: 50%;
@@ -151,16 +239,20 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font-size: 0.7rem;
-  letter-spacing: 0.3em;
+  font-family: var(--home-text);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: #555555;
+  pointer-events: none;
 }
 
 .home__scroll i {
-  width: 1px;
+  width: 3px;
   height: 40px;
-  background: linear-gradient(var(--red), transparent);
+  border-radius: 999px;
+  background: linear-gradient(#D90000, transparent);
   animation: scroll-cue 1.8s ease-in-out infinite;
   transform-origin: top;
 }
@@ -169,12 +261,44 @@
   0% {
     transform: scaleY(0);
   }
+
   50% {
     transform: scaleY(1);
   }
+
   100% {
     transform: scaleY(1);
     opacity: 0;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .home__model {
+    position: relative;
+    width: 100%;
+    top: auto;
+    bottom: auto;
+    right: auto;
+    height: 260px;
+    order: 2;
+  }
+
+  .hero {
+    padding-bottom: 0;
+    pointer-events: auto;
+  }
+
+  .home__scroll {
+    display: none;
+  }
+
+  .home__model-hint {
+    left: 0;
+    right: 0;
+    text-align: center;
+    bottom: 12px;
   }
 }
 
@@ -182,5 +306,50 @@
   .home__glow,
   .home__scroll i {
     animation: none;
+  }
+}
+/* ---------- GSAP SCROLL EFFECTS ---------- */
+
+/* Top scroll progress line */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 9999;
+  pointer-events: none;
+  background: transparent;
+}
+
+.scroll-progress__bar {
+  width: 100%;
+  height: 100%;
+  background: #D90000;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+/* Smooth section rendering */
+[data-scroll-reveal] {
+  position: relative;
+  will-change: opacity, transform;
+}
+
+/* Better anchor navigation with Lenis */
+html {
+  scroll-behavior: auto !important;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  [data-scroll-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .scroll-progress {
+    display: none;
   }
 }
