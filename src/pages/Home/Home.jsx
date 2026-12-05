@@ -300,7 +300,7 @@ export default function Home({ ready }) {
         <Team />
       </div> */}
 
-      <div data-scroll-reveal>
+      <div data-scroll-reveal data-band="alt">
         <Contact />
       </div>
 
