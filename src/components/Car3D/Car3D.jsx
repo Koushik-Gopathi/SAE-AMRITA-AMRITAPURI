@@ -79,6 +79,7 @@ export default function Car3D() {
     >
       <Suspense fallback={null}>
         <Environment preset="city" />
+        <ambientLight intensity={0.35} />
         <directionalLight position={[5, 6, 3]} intensity={1.3} castShadow />
         <group scale={1.1}>
           <Car />
