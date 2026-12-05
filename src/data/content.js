@@ -6,9 +6,26 @@ export const wix = (id, w, h) =>
 
 export const about = {
   saeindia:
-    'SAEINDIA is an affiliate society of SAE (Society for Automotive Engineers) International, registered as an Indian non-profit engineering and scientific society dedicated to the advancement of the mobility community in India. As an individual-member-driven society of mobility practitioners, SAEINDIA comprises members from the mobility community, including engineers, industry executives, government officials, academics and students. Principal emphasis is placed on transport industries such as automotive, aerospace and commercial vehicles.',
+    'SAE Amritapuri Student Chapter is a student-driven technical organisation under the Department of Mechanical Engineering at Amrita Vishwa Vidyapeetham, Amritapuri Campus. The chapter aims to promote engineering excellence, innovation, technical knowledge, and practical learning among students through automotive engineering, motorsports, research, and collaborative technical activities.',
   club:
-    'SAE Amrita, a student chapter of SAEINDIA, was inaugurated on August 8, 2009 by Sri Ommen Mathew, General Manager, Production, Ford India. The club started under the leadership of Ramakrishna Kamath. The Department of Mechanical Engineering has been, and always will be, the backbone of the club. Almost all the projects under this club have been fully funded by Amrita University.',
+    'With a strong focus on hands-on experience and industry-oriented learning, SAE Amritapuri provides a platform for students to explore their interests, develop engineering skills, and transform innovative ideas into practical solutions. Through technical workshops, competitions, projects, seminars, and industry collaborations, the chapter encourages students to go beyond classroom learning and experience the real-world applications of engineering.\n\nThe chapter brings together multiple specialised teams and clubs working across different areas of automotive and mechanical engineering.',
+  mission: [
+    'Promote technical knowledge and engineering innovation.',
+    'Encourage hands-on learning through design, development, and fabrication.',
+    'Provide opportunities to participate in national and international engineering competitions.',
+    'Build connections with industries, professionals, and engineering communities.',
+    'Develop leadership, teamwork, problem-solving, and project-management skills.',
+    'Encourage interdisciplinary collaboration and continuous learning.',
+  ],
+  activities: [
+    'Automotive and mechanical engineering workshops.',
+    'Vehicle design, development, and fabrication.',
+    'Technical seminars and industry interactions.',
+    'Motorsports competitions and events.',
+    'Technical training and student development programmes.',
+    'Research, innovation, and collaborative projects.',
+    'Recruitment drives and technical induction programmes.',
+  ],
   stats: [
     { value: 2009, label: 'Founded' },
     { value: 200, suffix: '+', label: 'Members' },
