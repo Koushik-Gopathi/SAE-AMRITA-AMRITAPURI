@@ -26,7 +26,7 @@ export default function Nav({ ready }) {
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
     >
       <a href="#home" className="nav__logo" onClick={() => setOpen(false)}>
-        SAE<span>·</span>AMRITA
+        SAE<span>·</span>AMRITAPURI
       </a>
 
       <nav className="nav__links">
