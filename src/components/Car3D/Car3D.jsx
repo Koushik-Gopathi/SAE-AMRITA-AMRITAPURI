@@ -5,8 +5,10 @@ import {
   OrbitControls,
   ContactShadows,
   Environment,
+  Lightformer,
   Center
 } from '@react-three/drei'
+
 
 // Model lives at /public/models/f1.glb
 const MODEL_URL = '/models/f1.glb'
@@ -78,8 +80,11 @@ export default function Car3D() {
       gl={{ alpha: true, antialias: true }}
     >
       <Suspense fallback={null}>
-        <Environment preset="city" />
-        <ambientLight intensity={0.35} />
+        <Environment resolution={256}>
+          <Lightformer form="rect" intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation={[Math.PI / 2, 0, 0]} />
+          <Lightformer form="rect" intensity={1.5} position={[5, 2, 5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={1.5} position={[-5, 2, -5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+        </Environment>
         <directionalLight position={[5, 6, 3]} intensity={1.3} castShadow />
         <group scale={1.1}>
           <Car />

@@ -5,10 +5,10 @@ import './Nav.css'
 
 const NAV_LINKS = [
   { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'ventures', label: 'Ventures' },
-  { id: 'triumphs', label: 'Triumphs' },
-  { id: 'team', label: 'Team' },
+//  { id: 'projects', label: 'Projects' },
+//  { id: 'ventures', label: 'Ventures' },
+//  { id: 'triumphs', label: 'Triumphs' },
+//  { id: 'team', label: 'Team' },
   { id: 'contact', label: 'Reach Us' },
 ]
 

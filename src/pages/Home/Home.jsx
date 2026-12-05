@@ -8,10 +8,10 @@ import 'lenis/dist/lenis.css'
 
 import Nav from '../../components/Nav/Nav.jsx'
 import About from '../../sections/About.jsx'
-import Projects from '../../sections/Projects.jsx'
-import Ventures from '../../sections/Ventures.jsx'
-import Triumphs from '../../sections/Triumphs.jsx'
-import Team from '../../sections/Team.jsx'
+//import Projects from '../../sections/Projects.jsx'
+//import Ventures from '../../sections/Ventures.jsx'
+//import Triumphs from '../../sections/Triumphs.jsx'
+//import Team from '../../sections/Team.jsx'
 import Contact from '../../sections/Contact.jsx'
 
 import '../../sections/sections.css'
@@ -186,7 +186,7 @@ export default function Home({ ready }) {
             }}
             transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
           >
-            <span className="hero__eyebrow-line" />
+            <span className="heroeyebrow-line" />
             Amrita Collegiate Club · SAEINDIA
           </motion.p>
 
@@ -235,7 +235,7 @@ export default function Home({ ready }) {
             students of Amrita Vishwa Vidyapeetham since 2009.
           </motion.p>
 
-          <motion.div
+          {/* <motion.div
             className="hero__actions"
             initial="hidden"
             animate={state}
@@ -252,10 +252,10 @@ export default function Home({ ready }) {
             <a href="#about" className="btn btn--ghost">
               About us
             </a>
-          </motion.div>
+          </motion.div> */}
         </main>
 
-        <motion.div
+        {/* <motion.div
           className="home__scroll"
           initial="hidden"
           animate={state}
@@ -268,7 +268,7 @@ export default function Home({ ready }) {
         >
           <span>Scroll</span>
           <i />
-        </motion.div>
+        </motion.div> */}
       </div>
 
       <div className="marquee" aria-hidden>
@@ -284,21 +284,21 @@ export default function Home({ ready }) {
         <About />
       </div>
 
-      <div data-scroll-reveal data-band="alt">
+      {/* <div data-scroll-reveal>
         <Projects />
-      </div>
+      </div> */}
 
-      <div data-scroll-reveal>
+      {/* <div data-scroll-reveal>
         <Ventures />
-      </div>
+      </div> */}
 
-      <div data-scroll-reveal data-band="alt">
+      {/* <div data-scroll-reveal>
         <Triumphs />
-      </div>
+      </div> */}
 
-      <div data-scroll-reveal>
+      {/* <div data-scroll-reveal>
         <Team />
-      </div>
+      </div> */}
 
       <div data-scroll-reveal data-band="alt">
         <Contact />
