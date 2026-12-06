@@ -1,125 +1,57 @@
-import { useEffect, useRef } from 'react'
-import { animate, useInView } from 'framer-motion'
 import Reveal from '../components/Reveal.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
-import { about, wix } from '../data/content.js'
-
-function Counter({ value, prefix = '', suffix = '' }) {
-  const ref = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
-
-  useEffect(() => {
-    if (!inView) return
-    const from = value > 1000 ? value - 40 : 0
-    const controls = animate(from, value, {
-      duration: 1.6,
-      ease: [0.22, 1, 0.36, 1],
-      onUpdate: (v) => {
-        if (ref.current) ref.current.textContent = `${prefix}${Math.round(v)}${suffix}`
-      },
-    })
-    return () => controls.stop()
-  }, [inView, value, prefix, suffix])
-
-  return <span ref={ref}>{`${prefix}0${suffix}`}</span>
-}
-
-const panelStyle = {
-  background: '#ffffff',
-  border: '1px solid #e2e8f0',
-  borderTop: '3px solid #d90429',
-  padding: '2.25rem 2.5rem',
-}
-
-const panelTitleStyle = {
-  fontSize: '0.85rem',
-  fontWeight: 700,
-  letterSpacing: '0.14em',
-  textTransform: 'uppercase',
-  color: '#0f172a',
-  marginBottom: '1.25rem',
-  paddingBottom: '0.9rem',
-  borderBottom: '1px solid #e2e8f0',
-}
-
-const listStyle = {
-  listStyle: 'none',
-  padding: 0,
-  margin: 0,
-}
-
-const getRowStyle = (isLast) => ({
-  fontSize: '0.95rem',
-  lineHeight: 1.65,
-  padding: '0.85rem 0',
-  borderBottom: isLast ? 'none' : '1px solid #f1f5f9',
-})
+import { about } from '../data/content.js'
+import './home.css'
 
 export default function About() {
-  return (
-    <section className="section" id="about">
-      <SectionHeading index="01" eyebrow="About us" title="SAE Amritapuri Collegiate Club" />
+  const [intro, more] = about.club.split('\n\n')
 
-      <div className="about" style={{ alignItems: 'center' }}>
-        <div className="about__text">
-          <Reveal as="p">{about.saeindia}</Reveal>
-          {about.club.split('\n\n').map((paragraph, idx) => (
-            <Reveal key={idx} as="p" delay={0.1 + idx * 0.08} className="about__muted">
-              {paragraph}
+  return (
+    <section className="section intro" id="about">
+      <div className="intro__top">
+        <div className="intro__copy">
+          <SectionHeading eyebrow="About the chapter" title="Engineers who build, test and race" />
+          <Reveal as="p" className="intro__lead">
+            {about.saeindia}
+          </Reveal>
+          <Reveal as="p" className="intro__text" delay={0.08}>
+            {intro}
+          </Reveal>
+          {more && (
+            <Reveal as="p" className="intro__text" delay={0.12}>
+              {more}
             </Reveal>
-          ))}
+          )}
         </div>
 
-        <Reveal className="about__image" delay={0.15}>
+        <Reveal className="intro__photo" delay={0.1}>
           <img
-            src={wix('fde18f_8983ad49cad84a0c807cde792ddad5d1.jpg', 900, 600)}
-            alt="Amrita Vishwa Vidyapeetham, Amritapuri campus"
+            src="/images/team-amritapuri.jpg"
+            alt="SAE Amritapuri formula team with their car outside the Amritapuri campus"
             loading="lazy"
-            style={{ width: '100%', height: 'auto', display: 'block', border: '1px solid #e2e8f0' }}
           />
+          <figcaption>Formula team with their SAE SUPRA car, Amritapuri campus</figcaption>
         </Reveal>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '2.25rem',
-          marginTop: '3.5rem',
-        }}
-      >
-        <Reveal delay={0.15} style={panelStyle}>
-          <h3 style={panelTitleStyle}>Our Mission</h3>
-          <ul style={listStyle}>
-            {about.mission.map((item, idx) => (
-              <li key={idx} className="about__muted" style={getRowStyle(idx === about.mission.length - 1)}>
-                {item}
-              </li>
+      <div className="intro__lists">
+        <Reveal className="intro__list" delay={0.05}>
+          <h3>Our mission</h3>
+          <ol>
+            {about.mission.map((item) => (
+              <li key={item}>{item}</li>
             ))}
-          </ul>
+          </ol>
         </Reveal>
 
-        <Reveal delay={0.22} style={panelStyle}>
-          <h3 style={panelTitleStyle}>Our Activities</h3>
-          <ul style={listStyle}>
-            {about.activities.map((item, idx) => (
-              <li key={idx} className="about__muted" style={getRowStyle(idx === about.activities.length - 1)}>
-                {item}
-              </li>
+        <Reveal className="intro__list" delay={0.12}>
+          <h3>What we do</h3>
+          <ol>
+            {about.activities.map((item) => (
+              <li key={item}>{item}</li>
             ))}
-          </ul>
+          </ol>
         </Reveal>
-      </div>
-
-      <div className="stats">
-        {about.stats.map((stat, i) => (
-          <Reveal key={stat.label} className="stats__item" delay={i * 0.08}>
-            <strong>
-              <Counter value={stat.value} prefix={stat.prefix} suffix={stat.suffix} />
-            </strong>
-            <span>{stat.label}</span>
-          </Reveal>
-        ))}
       </div>
     </section>
   )
