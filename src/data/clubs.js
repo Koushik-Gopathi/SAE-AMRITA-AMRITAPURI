@@ -1,54 +1,54 @@
 /**
- * Club metadata for the Clubs showcase page and club detail headers.
+ * Club metadata for the Clubs showcase and the club detail headers.
  *
- * HOW TO REPLACE PLACEHOLDER PHOTOGRAPHS:
- * 1. Put your supplied club image files into `public/images/clubs/`
- *    (for example: `public/images/clubs/vortex-motorsports.jpg`)
- *    OR import them directly in this file.
- * 2. Set `coverImage` on each club below to the image path or imported asset,
- *    e.g. `coverImage: '/images/clubs/vortex-motorsports.jpg'`.
- * 3. Leaving `coverImage: null` displays the styled placeholder frame.
+ * Images live in `public/images/`:
+ *   logos/  — club logos (`logo`)
+ *   cars/   — vehicle photos (`photo`, shown dimmed behind the logo)
+ * A club with no `logo` shows its name as a wordmark instead.
  */
 
 export const CLUBS = [
   {
     id: 'vortex-motorsports',
-    index: '01',
     name: 'Vortex Motorsports',
+    teamName: 'Vortex Amrita Racing',
     category: 'Formula Student · FSAE',
-    focus: 'Formula Student / FSAE-style Formula Cars',
-    shortDescription: 'Focus: Formula Student / FSAE-style Formula Cars.',
+    focus: 'Formula Student / FSAE-style formula race cars',
+    shortDescription:
+      'Our Formula Student team. Thirty engineers designing, building and racing a formula-style car for SAE SUPRA 2027, carrying a motorsport lineage that began in 2011.',
     path: '/clubs/vortex-motorsports',
     discipline: 'formula',
-    coverImage: null,
-    placeholderLabel: 'Vortex Motorsports — Formula Car Photo Placeholder',
-    suggestedImagePath: '/images/clubs/vortex-motorsports.jpg',
+    logo: '/images/logos/vortex-racing.webp',
+    logoShape: 'wide',
+    photo: '/images/cars/formula-hybrid-2019.jpg',
   },
   {
     id: 'asphalt-racing',
-    index: '02',
     name: 'Asphalt Racing',
+    teamName: 'Asphalt Racing Amrita',
     category: 'Go-Kart Racing',
-    focus: 'Go-Kart Racing',
-    shortDescription: 'Focus: Go-Kart Racing.',
+    focus: 'Go-kart design, fabrication and racing',
+    shortDescription:
+      'The go-karting team. Students design, fabricate and race karts at national championships, and the foundation the Vortex formula programme was built on.',
     path: '/clubs/asphalt-racing',
     discipline: 'kart',
-    coverImage: null,
-    placeholderLabel: 'Asphalt Racing — Go-Kart Photo Placeholder',
-    suggestedImagePath: '/images/clubs/asphalt-racing.jpg',
+    logo: '/images/logos/asphalt-racing.jpg',
+    logoShape: 'round',
+    photo: null,
   },
   {
     id: 'cross-crew',
-    index: '03',
     name: 'Cross Crew',
+    teamName: 'Cross Crew Amrita',
     category: 'Off-Road Vehicles',
-    focus: 'Off-Road Vehicles',
-    shortDescription: 'Focus: Off-Road Vehicles.',
+    focus: 'All-terrain off-road vehicles (BAJA)',
+    shortDescription:
+      'The off-road team. Rugged all-terrain buggies built to survive endurance, suspension and manoeuvrability tests, continuing the chapter’s BAJA SAEINDIA heritage.',
     path: '/clubs/cross-crew',
     discipline: 'offroad',
-    coverImage: null,
-    placeholderLabel: 'Cross Crew — Off-Road Vehicle Photo Placeholder',
-    suggestedImagePath: '/images/clubs/cross-crew.jpg',
+    logo: null,
+    logoShape: null,
+    photo: null,
   },
 ]
 

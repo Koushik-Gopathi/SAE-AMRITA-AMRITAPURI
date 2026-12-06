@@ -70,13 +70,13 @@
   overflow: hidden;
 }
 
-.club-tile:hover .club-media__img {
+.club-tile:hover .club-media__photo {
   transform: scale(1.06);
+  filter: grayscale(0) brightness(0.62);
 }
 
-.club-tile:hover .club-media__silhouette {
-  transform: scale(1.06);
-  opacity: 1;
+.club-tile:hover .club-media__logo {
+  transform: scale(1.05);
 }
 
 .club-tile__body {
@@ -87,7 +87,7 @@
 }
 
 .club-tile__kicker {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -119,7 +119,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -176,8 +176,8 @@
   .club-tile,
   .club-tile::before,
   .club-tile__arrow,
-  .club-media__img,
-  .club-media__silhouette {
+  .club-media__photo,
+  .club-media__logo {
     transition: none;
   }
 
