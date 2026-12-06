@@ -6,8 +6,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
-import Nav from '../../components/Nav/Nav.jsx'
 import About from '../../sections/About.jsx'
+import Clubs from '../../sections/Clubs.jsx'
 //import Projects from '../../sections/Projects.jsx'
 //import Ventures from '../../sections/Ventures.jsx'
 //import Triumphs from '../../sections/Triumphs.jsx'
@@ -149,8 +149,6 @@ export default function Home({ ready }) {
         <div className="scroll-progress__bar" />
       </div>
 
-      <Nav ready={ready} />
-
       {/* HERO */}
       <div className="home" id="home">
         <div className="home__grid" aria-hidden />
@@ -282,6 +280,10 @@ export default function Home({ ready }) {
       {/* SCROLL ANIMATED SECTIONS */}
       <div data-scroll-reveal>
         <About />
+      </div>
+
+      <div data-scroll-reveal>
+        <Clubs />
       </div>
 
       {/* <div data-scroll-reveal>
