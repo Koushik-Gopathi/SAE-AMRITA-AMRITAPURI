@@ -4,6 +4,7 @@ import { RouterProvider, useRouter } from './context/RouterContext.jsx'
 import { ThemeProvider } from './context/ThemeContext.jsx'
 import Loader from './components/Loader/Loader.jsx'
 import Nav from './components/Nav/Nav.jsx'
+import ThemeToggle from './components/ThemeToggle/ThemeToggle.jsx'
 import Home from './pages/Home/Home.jsx'
 import VortexMotorsports from './pages/Clubs/VortexMotorsports.jsx'
 import AsphaltRacing from './pages/Clubs/AsphaltRacing.jsx'
@@ -12,10 +13,10 @@ import './sections/Clubs.css'
 import './components/ClubDetail/ClubDetail.css'
 
 const ROUTE_TITLES = {
-  '/': 'SAE Amrita',
-  '/clubs/vortex-motorsports': 'Vortex Motorsports · SAE Amrita',
-  '/clubs/asphalt-racing': 'Asphalt Racing · SAE Amrita',
-  '/clubs/cross-crew': 'Cross Crew · SAE Amrita',
+  '/': 'SAE Amritapuri',
+  '/clubs/vortex-motorsports': 'Vortex Motorsports · SAE Amritapuri',
+  '/clubs/asphalt-racing': 'Asphalt Racing · SAE Amritapuri',
+  '/clubs/cross-crew': 'Cross Crew · SAE Amritapuri',
 }
 
 function NotFoundPage() {
@@ -62,7 +63,7 @@ function AppContent({ ready }) {
   const { pathname } = useRouter()
 
   useEffect(() => {
-    document.title = ROUTE_TITLES[pathname] || 'SAE Amrita'
+    document.title = ROUTE_TITLES[pathname] || 'SAE Amritapuri'
   }, [pathname])
 
   let page = null
@@ -82,6 +83,7 @@ function AppContent({ ready }) {
     <>
       <Nav ready={ready} />
       {page}
+      <ThemeToggle ready={ready} />
     </>
   )
 }
