@@ -2,20 +2,13 @@
 
 /* ---------- LOADER ---------- */
 .loader {
-  --bg: #ffffff;
-  --bg-soft: #f7f7f8;
-  --fg: #172033;
-  --muted: #626b7a;
-  --red: #d90000;
-  --red-glow: rgba(217, 0, 0, 0.22);
-
   --loader-text: 'Manrope', sans-serif;
   --loader-display: 'Exo 2', sans-serif;
 
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #ffffff;
+  background: var(--loader-bg);
   color: var(--fg);
   pointer-events: none;
 }
@@ -32,7 +25,7 @@
 .top-car {
   filter:
     drop-shadow(0 0 8px rgba(225, 6, 0, 0.35))
-    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.18));
+    drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
 
   transform-origin: center;
 }
@@ -43,7 +36,7 @@
 
 /* ---------- TYRE SMOKE ---------- */
 .loader__puff {
-  fill: rgba(100, 100, 110, 0.16);
+  fill: var(--loader-puff);
   transform-box: fill-box;
   transform-origin: center;
   animation: puff 0.9s ease-out forwards;
