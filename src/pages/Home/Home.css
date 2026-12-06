@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 /* Font configuration */
 .home,
 .marquee {
-  --home-text: 'Manrope', sans-serif;
-  --home-display: 'Exo 2', sans-serif;
+  --home-text: var(--font-body);
+  --home-display: var(--font-display);
 }
 
 .home {
@@ -68,8 +67,10 @@
 
 .home__model-hint {
   position: absolute;
-  right: clamp(16px, 4vw, 48px);
-  bottom: 28px;
+  left: 0;
+  right: 0;
+  bottom: -34px;
+  text-align: center;
   font-family: var(--home-text);
   font-weight: 600;
   font-size: 0.72rem;
@@ -126,15 +127,16 @@
 
 .hero__title {
   font-family: var(--home-display);
-  font-weight: 800;
+  font-weight: 900;
   font-style: normal;
   text-transform: uppercase;
-  font-size: clamp(2.2rem, 8.5vw, 7rem);
-  line-height: 1.1;
-  letter-spacing: 0;
+  /* sized so AMRITAPURI stays clear of the 3D car on laptop widths */
+  font-size: clamp(2.6rem, 6.2vw, 6.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
   display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.3em;
+  flex-direction: column;
+  row-gap: 0.04em;
 }
 
 .hero__word {
@@ -164,7 +166,7 @@
 .hero__subtitle {
   font-family: var(--home-text);
   font-weight: 500;
-  max-width: 540px;
+  max-width: min(540px, 50vw); /* stays clear of the car on mid-width screens */
   margin-top: 28px;
   color: var(--fg-secondary);
   font-size: clamp(1.05rem, 1.7vw, 1.25rem);

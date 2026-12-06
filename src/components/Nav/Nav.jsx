@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { useRouter } from '../../context/RouterContext.jsx'
-import { useTheme } from '../../context/ThemeContext.jsx'
 import { isModifiedClick } from '../../utils/navigation.js'
 import './Nav.css'
 
@@ -9,34 +8,16 @@ const NAV_LINKS = [
   { id: 'home', label: 'Home', to: '/' },
   { id: 'about', label: 'About', to: '/#about' },
   { id: 'clubs', label: 'Clubs', to: '/#clubs' },
+  { id: 'legacy', label: 'Legacy', to: '/#legacy' },
   { id: 'contact', label: 'Reach Us', to: '/#contact' },
 ]
-
-function SunIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  )
-}
-
-function MoonIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  )
-}
 
 export default function Nav({ ready }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const [homeSection, setHomeSection] = useState('home')
   const { scrollY, scrollYProgress } = useScroll()
-  const { theme, toggleTheme } = useTheme()
   const { pathname, navigate } = useRouter()
-  const isDark = theme === 'dark'
 
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 40))
 
@@ -44,20 +25,15 @@ export default function Nav({ ready }) {
     if (pathname !== '/') return
 
     const updateActiveSection = () => {
-      const contactEl = document.getElementById('contact')
-      const clubsEl = document.getElementById('clubs')
-      const aboutEl = document.getElementById('about')
       const threshold = window.innerHeight * 0.42
-
-      if (contactEl && contactEl.getBoundingClientRect().top <= threshold) {
-        setHomeSection('contact')
-      } else if (clubsEl && clubsEl.getBoundingClientRect().top <= threshold) {
-        setHomeSection('clubs')
-      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= threshold) {
-        setHomeSection('about')
-      } else {
-        setHomeSection('home')
-      }
+      // Last section whose top has scrolled past the threshold wins.
+      const current = ['about', 'clubs', 'legacy', 'contact']
+        .filter((id) => {
+          const el = document.getElementById(id)
+          return el && el.getBoundingClientRect().top <= threshold
+        })
+        .pop()
+      setHomeSection(current || 'home')
     }
 
     updateActiveSection()
@@ -81,8 +57,14 @@ export default function Nav({ ready }) {
       animate={ready ? { y: 0, opacity: 1 } : { y: -30, opacity: 0 }}
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
     >
-      <a href="/" className="nav__logo" onClick={(e) => handleNavClick(e, '/')}>
-        SAE<span>·</span>AMRITAPURI
+      <a href="/" className="nav__brand" onClick={(e) => handleNavClick(e, '/')} aria-label="SAE Amritapuri home">
+        <span className="nav__logo-chip">
+          <img src="/images/logos/sae-amritapuri.png" alt="SAE Amritapuri" width="142" height="40" />
+        </span>
+        <span className="nav__brand-text">
+          <strong>SAEINDIA Collegiate Club</strong>
+          <span>Amrita Vishwa Vidyapeetham, Amritapuri</span>
+        </span>
       </a>
 
       <div className="nav__actions">
@@ -102,20 +84,6 @@ export default function Nav({ ready }) {
             )
           })}
         </nav>
-
-        <button
-          type="button"
-          className="theme-toggle"
-          onClick={toggleTheme}
-          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={isDark}
-          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          <span className="theme-toggle__icon">
-            {isDark ? <SunIcon /> : <MoonIcon />}
-          </span>
-          <span className="theme-toggle__label">{isDark ? 'Light Mode' : 'Dark Mode'}</span>
-        </button>
 
         <button
           type="button"

@@ -1,9 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@800;900&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 /* ---------- LOADER ---------- */
 .loader {
-  --loader-text: 'Manrope', sans-serif;
-  --loader-display: 'Exo 2', sans-serif;
+  --loader-text: var(--font-body);
+  --loader-display: var(--font-display);
 
   position: fixed;
   inset: 0;
@@ -68,6 +67,6 @@
   font-family: var(--loader-text);
   font-weight: 900;
   font-size: 16px;
-  letter-spacing: 12px;
+  letter-spacing: 7px;
   fill: var(--red);
 }

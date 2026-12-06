@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import ClubMedia from '../ClubMedia/ClubMedia.jsx'
+import SiteFooter from '../SiteFooter.jsx'
 import { useRouter } from '../../context/RouterContext.jsx'
 import { isModifiedClick } from '../../utils/navigation.js'
 import '../../sections/sections.css'
@@ -25,7 +26,7 @@ function SectionPlaceholder({ clubName, section }) {
   return (
     <div className="club-placeholder-box">
       <div className="club-placeholder-box__head">
-        <span className="club-placeholder-box__badge">Content Placeholder</span>
+        <span className="club-placeholder-box__badge">Coming soon</span>
         <span className="club-placeholder-box__club">{clubName}</span>
       </div>
       <p className="club-placeholder-box__text">{section.placeholderText}</p>
@@ -200,7 +201,7 @@ export default function ClubDetailLayout({ club, sections }) {
         >
           <div className="club-hero__info">
             <p className="section-heading__eyebrow">
-              <span>{club.index}</span> {club.category}
+              <span>SAE Amritapuri</span> {club.category}
             </p>
             <h1 className="club-hero__title">{club.name}</h1>
             <p className="club-hero__focus">
@@ -250,12 +251,7 @@ export default function ClubDetailLayout({ club, sections }) {
           </a>
         </div>
 
-        <footer className="footer club-detail__footer">
-          <span>
-            SAE<span className="footer__dot">·</span>AMRITA
-          </span>
-          <span>© {new Date().getFullYear()} Amrita Vishwa Vidyapeetham</span>
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   )
