@@ -1,3 +1,4 @@
+
 /**
  * Club metadata for the Clubs showcase and the club detail headers.
  *
@@ -46,8 +47,8 @@ export const CLUBS = [
       'The off-road team. Rugged all-terrain buggies built to survive endurance, suspension and manoeuvrability tests, continuing the chapter’s BAJA SAEINDIA heritage.',
     path: '/clubs/cross-crew',
     discipline: 'offroad',
-    logo: null,
-    logoShape: null,
+    logo: '/images/logos/cross_crew.png',
+    logoShape: 'wide',
     photo: null,
   },
 ]
