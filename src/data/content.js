@@ -1,4 +1,5 @@
-// All site content, taken from the old Wix site (saeamrita.wixsite.com).
+// Site content. History comes from the old Wix site (saeamrita.wixsite.com) and the
+// Vortex Amrita Racing sponsorship proposal (2027).
 // Images are still hosted on Wix; `wix(id, w, h)` asks Wix for a cropped size.
 
 export const wix = (id, w, h) =>
@@ -244,4 +245,94 @@ export const contact = {
   email: 'sae@am.amrita.edu',
   university: 'https://www.amrita.edu/campus/amritapuri',
   facebook: 'https://www.facebook.com/SAE.Amrita',
+}
+
+// ---------------------------------------------------------------------------
+// Homepage: stats strip under the hero
+export const homeStats = [
+  { value: 2009, label: 'Chapter founded' },
+  { value: 15, suffix: '+', label: 'Years of motorsport' },
+  { value: 3, label: 'Racing teams' },
+  { value: 200, suffix: '+', label: 'Student members' },
+]
+
+// Track record of the formula programme (Vortex Amrita Racing sponsorship proposal 2027,
+// plus car names and positions from the old Wix site). Newest season last.
+export const legacy = [
+  {
+    year: '2011',
+    event: 'SAE SUPRA',
+    car: 'Bheem',
+    result: 'India’s first recycled-can impact attenuator',
+    detail: 'Special recognition for safety innovation · 30th overall',
+    image: '/images/cars/supra-2011.jpg',
+  },
+  {
+    year: '2012',
+    event: 'SAE SUPRA',
+    car: 'Garud',
+    result: 'Best Suspension Design Award',
+    detail: '23rd overall',
+    image: '/images/cars/supra-2012.jpg',
+  },
+  {
+    year: '2013',
+    event: 'IIT Kharagpur Kshitij',
+    car: 'Dragster',
+    result: 'National finalists',
+    detail: 'Certificate of Merit',
+    image: wix('fde18f_03b230f8383540b0816b6471d68f6e03.jpg', 640, 400),
+  },
+  {
+    year: '2015',
+    event: 'SAE SUPRA',
+    result: 'All India Rank 27',
+    detail: 'Out of 89 participating teams',
+    image: '/images/cars/supra-2015.jpg',
+  },
+  {
+    year: '2016',
+    event: 'Formula Hybrid',
+    result: 'Second runner-up',
+    detail: '“Hybrid-in-progress” category',
+    image: '/images/cars/supra-2016.jpg',
+  },
+  {
+    year: '2017',
+    event: 'Formula Hybrid',
+    result: 'Gracious Professionalism Award',
+    detail: 'Presented by Fiat Chrysler Automobiles',
+    image: '/images/cars/supra-2017.jpg',
+  },
+  {
+    year: '2018',
+    event: 'Formula Hybrid',
+    result: '8th overall',
+    detail: 'International competition',
+    image: null,
+  },
+  {
+    year: '2019',
+    event: 'Formula Hybrid',
+    result: '5th, electric-only category',
+    detail: 'One of 3 teams from India and the only team from Kerala',
+    image: '/images/cars/formula-hybrid-2019.jpg',
+  },
+  {
+    year: '2027',
+    event: 'SAE SUPRA',
+    car: 'Vortex',
+    result: 'Next car in development',
+    detail: 'Formula-style car by Vortex Amrita Racing',
+    image: null,
+    upcoming: true,
+  },
+]
+
+export const partner = {
+  title: 'Partner with SAE Amritapuri',
+  text:
+    'Sponsors get their brand on race cars, team apparel and national competition coverage, plus direct access to trained engineering students for internships and hiring. Contributions to the chapter are eligible for tax exemption under Section 35(1)(ii).',
+  chapterEmail: 'sae@am.amrita.edu',
+  vortexEmail: 'vortexmotorsportsamrita@gmail.com',
 }

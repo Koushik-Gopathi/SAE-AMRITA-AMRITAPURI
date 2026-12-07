@@ -6,12 +6,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
+import StatsStrip from '../../sections/StatsStrip.jsx'
 import About from '../../sections/About.jsx'
 import Clubs from '../../sections/Clubs.jsx'
-//import Projects from '../../sections/Projects.jsx'
-//import Ventures from '../../sections/Ventures.jsx'
-//import Triumphs from '../../sections/Triumphs.jsx'
-//import Team from '../../sections/Team.jsx'
+import Legacy from '../../sections/Legacy.jsx'
+import Partner from '../../sections/Partner.jsx'
 import Contact from '../../sections/Contact.jsx'
 
 import '../../sections/sections.css'
@@ -21,8 +20,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 const Car3D = lazy(() => import('../../components/Car3D/Car3D.jsx'))
 
-const TITLE = ['SAE', 'WEBSITE']
-const MARQUEE = ['Design', 'Build', 'Race', 'Repeat', 'Since 2009', 'Amritapuri']
+const TITLE = ['SAE', 'AMRITAPURI']
 const EASE = [0.22, 1, 0.36, 1]
 
 export default function Home({ ready }) {
@@ -185,7 +183,7 @@ export default function Home({ ready }) {
             transition={{ duration: 0.7, ease: EASE, delay: 0.35 }}
           >
             <span className="heroeyebrow-line" />
-            Amrita Collegiate Club · SAEINDIA
+            SAEINDIA Collegiate Club · Amritapuri
           </motion.p>
 
           <h1 className="hero__title" aria-label={TITLE.join(' ')}>
@@ -269,13 +267,7 @@ export default function Home({ ready }) {
         </motion.div> */}
       </div>
 
-      <div className="marquee" aria-hidden>
-        <div className="marquee__track">
-          {[...MARQUEE, ...MARQUEE].map((word, i) => (
-            <span key={i}>{word}</span>
-          ))}
-        </div>
-      </div>
+      <StatsStrip />
 
       {/* SCROLL ANIMATED SECTIONS */}
       <div data-scroll-reveal>
@@ -286,26 +278,17 @@ export default function Home({ ready }) {
         <Clubs />
       </div>
 
-      {/* <div data-scroll-reveal>
-        <Projects />
-      </div> */}
+      <div data-scroll-reveal>
+        <Legacy />
+      </div>
 
-      {/* <div data-scroll-reveal>
-        <Ventures />
-      </div> */}
-
-      {/* <div data-scroll-reveal>
-        <Triumphs />
-      </div> */}
-
-      {/* <div data-scroll-reveal>
-        <Team />
-      </div> */}
+      <div data-scroll-reveal>
+        <Partner />
+      </div>
 
       <div data-scroll-reveal>
         <Contact />
       </div>
-
     </div>
   )
 }

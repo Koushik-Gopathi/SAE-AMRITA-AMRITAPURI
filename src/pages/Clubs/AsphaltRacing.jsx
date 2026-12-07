@@ -1,84 +1,67 @@
 import ClubDetailLayout from '../../components/ClubDetail/ClubDetailLayout.jsx'
+import SeasonCard from '../../components/SeasonCard.jsx'
 import { getClubById } from '../../data/clubs.js'
+import { wix } from '../../data/content.js'
 
 const club = getClubById('asphalt-racing')
 
-/**
- * Planned sections for Asphalt Racing.
- * Add, remove, or reorder items in this array as content is supplied.
- * Replace `content: null` with structured data when ready.
- */
+// Kart history from the old SAE Amrita site. More seasons will be added as the team shares them.
+const HERITAGE = [
+  {
+    year: '2014',
+    event: 'National ECOkart Championship',
+    car: 'Snipe',
+    result: '18th overall',
+    detail: 'Shortlisted in the top 5 for Best Innovation',
+    image: wix('fde18f_cef06ea86df3465b8ca7281e4d34eb24.jpg', 640, 400),
+  },
+]
+
 const SECTIONS = [
   {
     id: 'overview',
     type: 'richText',
     eyebrow: 'Overview',
-    title: 'Club Introduction & Overview',
-    placeholderText: 'Club introduction and overview for Asphalt Racing will be added here.',
-    content: null,
+    title: 'Go-kart racing at Amritapuri',
+    content: {
+      paragraphs: [
+        'Asphalt Racing is the go-karting team of SAE Amritapuri. Students design, fabricate and race their own karts, taking a machine from first sketch to the grid at national karting championships.',
+        'Karting is where many of the chapter’s engineers first learn to build a race vehicle, and Asphalt Racing Amrita laid the foundations on which the Vortex formula programme was later built.',
+      ],
+    },
   },
   {
-    id: 'about',
-    type: 'richText',
-    eyebrow: 'Background',
-    title: 'About the Club',
-    placeholderText: 'Detailed background and history about Asphalt Racing will be added here.',
-    content: null,
-  },
-  {
-    id: 'vision',
+    id: 'what-we-do',
     type: 'list',
-    eyebrow: 'Direction',
-    title: 'Vision & Objectives',
-    placeholderText: 'Vision statement and engineering objectives for Asphalt Racing will be added here.',
-    content: null,
-  },
-  {
-    id: 'vehicle',
-    type: 'specs',
     eyebrow: 'Engineering',
-    title: 'Vehicle Information & Technical Details',
-    placeholderText: 'Go-kart vehicle specifications and technical details will be added here.',
-    content: null,
+    title: 'What the team builds',
+    content: {
+      items: [
+        { title: 'Chassis', text: 'Kart frame design, analysis and fabrication.' },
+        { title: 'Powertrain', text: 'Engine and transmission integration, tuning and cooling.' },
+        { title: 'Steering & brakes', text: 'Steering geometry, braking systems and driver ergonomics.' },
+        { title: 'Racing', text: 'Testing, driver training and competing at national kart championships.' },
+      ],
+    },
   },
   {
-    id: 'projects',
-    type: 'cards',
-    eyebrow: 'R&D',
-    title: 'Projects & Engineering Work',
-    placeholderText: 'Projects, subsystem design, and engineering work will be added here.',
-    content: null,
-  },
-  {
-    id: 'achievements',
-    type: 'cards',
+    id: 'heritage',
     eyebrow: 'Competitions',
-    title: 'Achievements & Competition Participation',
-    placeholderText: 'Competition participation records and achievements will be added here.',
-    content: null,
+    title: 'Kart heritage',
+    render: () => (
+      <div className="legacy__grid">
+        {HERITAGE.map((season) => (
+          <SeasonCard key={season.year} season={season} />
+        ))}
+      </div>
+    ),
   },
   {
-    id: 'team',
-    type: 'team',
-    eyebrow: 'People',
-    title: 'Team Members & Team Structure',
-    placeholderText: 'Team roster, leads, and organizational structure will be added here.',
-    content: null,
-  },
-  {
-    id: 'events',
-    type: 'cards',
-    eyebrow: 'Activities',
-    title: 'Events & Activities',
-    placeholderText: 'Workshops, track sessions, and club activities will be added here.',
-    content: null,
-  },
-  {
-    id: 'gallery',
-    type: 'gallery',
-    eyebrow: 'Media',
-    title: 'Image Gallery',
-    placeholderText: 'Club photographs and karting media will be added here.',
+    id: 'updates',
+    type: 'richText',
+    eyebrow: 'Team',
+    title: 'Team, karts & season updates',
+    placeholderText: 'Team members, current kart specifications, results and photos will be added here soon.',
     content: null,
   },
 ]

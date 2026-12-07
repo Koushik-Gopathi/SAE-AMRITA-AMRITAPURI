@@ -120,7 +120,7 @@ export default function Loader({ onDone }) {
     <motion.div
       className="loader"
       role="status"
-      aria-label="Loading SAE Amrita"
+      aria-label="Loading SAE Amritapuri"
       initial={{ clipPath: 'circle(150% at 50% 50%)' }}
       exit={{ clipPath: 'circle(0% at 50% 50%)' }}
       transition={CLOSE}
@@ -153,7 +153,7 @@ export default function Loader({ onDone }) {
             SAE
           </text>
           <text x={CX} y={CY + 60} textAnchor="middle" className="loader__badge-sub">
-            AMRITA
+            AMRITAPURI
           </text>
         </motion.g>
 

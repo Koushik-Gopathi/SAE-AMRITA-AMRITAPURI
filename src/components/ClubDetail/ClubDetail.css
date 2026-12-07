@@ -58,7 +58,7 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--fg);
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -156,7 +156,7 @@
   background: var(--bg-soft);
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -226,7 +226,7 @@
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: 999px;
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -235,7 +235,7 @@
 }
 
 .club-placeholder-box__club {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -277,7 +277,7 @@
 }
 
 .club-gallery-placeholder__label {
-  font-family: 'Manrope', sans-serif;
+  font-family: var(--font-body);
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -533,4 +533,38 @@
   .club-gallery-placeholder {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Contact links block ---------- */
+.club-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.club-contact a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 24px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--fg);
+  word-break: break-all;
+  transition: border-color 0.25s, transform 0.25s;
+}
+
+.club-contact a:hover {
+  border-color: var(--red);
+  transform: translateY(-2px);
+}
+
+.club-contact span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
 }
