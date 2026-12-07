@@ -1,3 +1,4 @@
+
 /* Club panels stay dark in both themes: the logos are made for a dark background. */
 .club-media {
   position: relative;
@@ -92,6 +93,13 @@
   width: auto;
   aspect-ratio: 1;
   border-radius: 50%;
+}
+
+/* Smaller logo specifically for Cross Crew */
+.club-media__logo--offroad {
+  width: 60%;
+  max-height: 85%;
+  object-fit: contain;
 }
 
 .club-media__wordmark {
