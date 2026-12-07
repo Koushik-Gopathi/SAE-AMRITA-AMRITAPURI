@@ -25,10 +25,11 @@ function Counter({ value, prefix = '', suffix = '' }) {
 }
 
 const panelStyle = {
-  background: '#ffffff',
-  border: '1px solid #e2e8f0',
-  borderTop: '3px solid #d90429',
+  background: 'var(--bg-soft)',
+  border: '1px solid var(--border)',
+  borderTop: '3px solid var(--red)',
   padding: '2.25rem 2.5rem',
+  transition: 'background-color 0.28s ease, border-color 0.28s ease',
 }
 
 const panelTitleStyle = {
@@ -36,10 +37,10 @@ const panelTitleStyle = {
   fontWeight: 700,
   letterSpacing: '0.14em',
   textTransform: 'uppercase',
-  color: '#0f172a',
+  color: 'var(--fg)',
   marginBottom: '1.25rem',
   paddingBottom: '0.9rem',
-  borderBottom: '1px solid #e2e8f0',
+  borderBottom: '1px solid var(--border)',
 }
 
 const listStyle = {
@@ -52,7 +53,7 @@ const getRowStyle = (isLast) => ({
   fontSize: '0.95rem',
   lineHeight: 1.65,
   padding: '0.85rem 0',
-  borderBottom: isLast ? 'none' : '1px solid #f1f5f9',
+  borderBottom: isLast ? 'none' : '1px solid var(--border)',
 })
 
 export default function About() {
@@ -75,7 +76,7 @@ export default function About() {
             src={wix('fde18f_8983ad49cad84a0c807cde792ddad5d1.jpg', 900, 600)}
             alt="Amrita Vishwa Vidyapeetham, Amritapuri campus"
             loading="lazy"
-            style={{ width: '100%', height: 'auto', display: 'block', border: '1px solid #e2e8f0' }}
+            style={{ width: '100%', height: 'auto', display: 'block', border: '1px solid var(--border)' }}
           />
         </Reveal>
       </div>
