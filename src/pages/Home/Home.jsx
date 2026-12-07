@@ -282,7 +282,7 @@ export default function Home({ ready }) {
         <About />
       </div>
 
-      <div data-scroll-reveal>
+      <div data-scroll-reveal data-band="alt">
         <Clubs />
       </div>
 
@@ -302,7 +302,7 @@ export default function Home({ ready }) {
         <Team />
       </div> */}
 
-      <div data-scroll-reveal data-band="alt">
+      <div data-scroll-reveal>
         <Contact />
       </div>
 
