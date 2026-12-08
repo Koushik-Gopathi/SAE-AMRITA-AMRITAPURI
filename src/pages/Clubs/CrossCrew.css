@@ -1,0 +1,322 @@
+/* Scoped visual effects & scroll choreography for Cross Crew Club page only.
+   Preserves existing global theme variables (--bg, --bg-soft, --fg, --red, --border). */
+
+.crosscrew-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.crosscrew-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---------- Remove Rectangular Outline Around Logo & Heading ---------- */
+.crosscrew-page .club-hero {
+  border-bottom: none;
+}
+
+.crosscrew-page .club-media--hero {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.crosscrew-page .club-media--hero .club-media__shade,
+.crosscrew-page .club-media--hero .club-media__stripes,
+.crosscrew-page .club-media--hero .club-media__badge {
+  display: none;
+}
+
+.crosscrew-page .club-media--hero .club-media__logo--offroad {
+  filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.72));
+}
+
+[data-theme='light'] .crosscrew-page .club-media--hero .club-media__logo--offroad {
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
+}
+
+/* Localized soft backdrop behind heading & logo (no box or border) */
+.crosscrew-page .club-hero__info {
+  position: relative;
+  padding: 16px 20px 16px 0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
+}
+
+.crosscrew-page .club-hero__info::before {
+  content: '';
+  position: absolute;
+  inset: -24px -32px -24px -36px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 42% 50%, rgba(11, 11, 13, 0.72) 0%, rgba(11, 11, 13, 0.36) 52%, transparent 78%);
+}
+
+[data-theme='light'] .crosscrew-page .club-hero__info {
+  text-shadow: 0 1px 14px rgba(255, 255, 255, 0.85);
+}
+
+[data-theme='light'] .crosscrew-page .club-hero__info::before {
+  background: radial-gradient(ellipse at 42% 50%, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 54%, transparent 78%);
+}
+
+/* Localized soft scrim behind section headers for crisp readability */
+.crosscrew-page .club-section__header {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.68);
+}
+
+.crosscrew-page .club-section__header::before {
+  content: '';
+  position: absolute;
+  inset: -16px -36px -16px -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 35% 50%, rgba(11, 11, 13, 0.64) 0%, rgba(11, 11, 13, 0.25) 58%, transparent 80%);
+}
+
+[data-theme='light'] .crosscrew-page .club-section__header {
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.88);
+}
+
+[data-theme='light'] .crosscrew-page .club-section__header::before {
+  background: radial-gradient(ellipse at 35% 50%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.35) 58%, transparent 80%);
+}
+
+/* ---------- Top Chapter Scrubber (mirrors reference video top timeline bar) ---------- */
+.crosscrew-scrubber {
+  position: fixed;
+  top: 72px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  pointer-events: none;
+  padding: 0 clamp(16px, 5vw, 64px);
+}
+
+.crosscrew-scrubber__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.crosscrew-scrubber__code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  min-width: 18px;
+}
+
+.crosscrew-scrubber__track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.crosscrew-scrubber__fill {
+  position: absolute;
+  inset: 0;
+  height: 2px;
+  top: -0.5px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.crosscrew-scrubber__ticks {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 1px;
+}
+
+.crosscrew-scrubber__tick {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.crosscrew-scrubber__tick.is-passed {
+  background: var(--red);
+  transform: scale(1.2);
+}
+
+/* ---------- Fixed Off-Road Motorcycle Racing Backdrop ---------- */
+.crosscrew-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.crosscrew-stage-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.crosscrew-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.72;
+  filter: saturate(0.95) contrast(1.06) brightness(0.95);
+  will-change: transform;
+}
+
+[data-theme='light'] .crosscrew-video {
+  opacity: 0.42;
+  filter: saturate(0.85) contrast(1.04);
+}
+
+/* Localized gradient veil: darker on text side, brighter across open areas */
+.crosscrew-bg__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 11, 13, 0.62) 0%, rgba(11, 11, 13, 0.34) 48%, rgba(11, 11, 13, 0.14) 100%),
+    linear-gradient(180deg, rgba(11, 11, 13, 0.38) 0%, rgba(11, 11, 13, 0.18) 38%, rgba(11, 11, 13, 0.45) 78%, rgba(11, 11, 13, 0.88) 100%);
+}
+
+[data-theme='light'] .crosscrew-bg__veil {
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.2) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.28) 40%, rgba(255, 255, 255, 0.62) 80%, rgba(255, 255, 255, 0.92) 100%);
+}
+
+/* ---------- Halftone Dot-Matrix & Telemetry Ground Datum (Video 00:03-00:05) ---------- */
+.crosscrew-dotmatrix {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image: radial-gradient(circle, rgba(245, 245, 245, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+  mask-image: linear-gradient(180deg, transparent 5%, #000 35%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 35%, #000 78%, transparent 100%);
+  will-change: opacity;
+}
+
+[data-theme='light'] .crosscrew-dotmatrix {
+  background-image: radial-gradient(circle, rgba(23, 32, 51, 0.12) 1px, transparent 1px);
+}
+
+.crosscrew-datum {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 24%;
+  height: 1px;
+  opacity: 0;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.crosscrew-datum::before,
+.crosscrew-datum::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--red);
+  background: var(--bg);
+}
+
+.crosscrew-datum::before {
+  left: 0;
+}
+
+.crosscrew-datum::after {
+  right: 0;
+}
+
+/* ---------- Off-Road Terrain Spray Dispersion Layer (Video 00:05-00:09) ---------- */
+.crosscrew-terrain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44vh;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.crosscrew-terrain__ridge {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  height: 55%;
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.06) 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 75%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 75%);
+}
+
+[data-theme='light'] .crosscrew-terrain__ridge {
+  background: linear-gradient(180deg, transparent 0%, rgba(23, 32, 51, 0.035) 55%, rgba(23, 32, 51, 0.07) 100%);
+}
+
+.crosscrew-terrain__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Card Surface Readability Over Visible Video ---------- */
+.crosscrew-page .club-richtext {
+  padding: clamp(20px, 3vw, 28px);
+  background: color-mix(in srgb, var(--bg-soft) 86%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.crosscrew-page .club-list__item,
+.crosscrew-page .season,
+.crosscrew-page .club-placeholder-box {
+  background: color-mix(in srgb, var(--bg-soft) 88%, transparent);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .crosscrew-scrubber {
+    top: 64px;
+  }
+
+  .crosscrew-terrain {
+    height: 32vh;
+  }
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .crosscrew-terrain {
+    display: none;
+  }
+
+  .crosscrew-dotmatrix {
+    opacity: 0.45;
+  }
+
+  .crosscrew-scrubber__fill {
+    transform: scaleX(1);
+  }
+}
