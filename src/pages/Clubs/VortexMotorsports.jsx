@@ -1,7 +1,5 @@
 import ClubDetailLayout from '../../components/ClubDetail/ClubDetailLayout.jsx'
-import SeasonCard from '../../components/SeasonCard.jsx'
 import { getClubById } from '../../data/clubs.js'
-import { legacy } from '../../data/content.js'
 
 const club = getClubById('vortex-motorsports')
 
@@ -92,10 +90,94 @@ const SECTIONS = [
     eyebrow: 'Competitions',
     title: 'Track record',
     render: () => (
-      <div className="legacy__grid">
-        {legacy.map((season) => (
-          <SeasonCard key={season.year} season={season} />
-        ))}
+      <div className="vortex-legacy">
+        <article className="vortex-legacy__year">
+          <h3>2016 – A Milestone in Our Racing Legacy</h3>
+
+          <h4>SAE SUPRA -</h4>
+          <p>
+            A dedicated 30-member team represented Amrita Vishwa Vidyapeetham at SAE SUPRA 2016, competing against 89 teams from across India. The team secured an impressive All India Rank (AIR) 40, showcasing its engineering capabilities, teamwork, and technical excellence.
+          </p>
+
+          <h4>FORMULA HYBRID London -</h4>
+          <p>
+            The team also earned the Second Runner-Up position in the "Hybrid-in-Progress" category, demonstrating its technical capabilities, innovation, and commitment to advancing automotive engineering.
+          </p>
+
+          <p>
+            This achievement laid a strong foundation for our continued involvement in student motorsports and competitive vehicle engineering.
+          </p>
+        </article>
+
+        <article className="vortex-legacy__year">
+          <h3>2017 – A Milestone in Our Racing Legacy</h3>
+
+          <h4>SAE SUPRA 2017</h4>
+          <p>
+            A dedicated 30-member team represented Amrita Vishwa Vidyapeetham at SAE SUPRA 2017, competing against 112 teams from across India and securing an impressive All India Rank (AIR) 44.
+          </p>
+
+          <p>
+            The team powered its vehicle with the KTM Duke 390 engine, pushing its performance to the limits through meticulous engineering, vehicle development, and rigorous testing. This achievement reflected the team's technical capabilities, teamwork, and growing presence in the student motorsports arena.
+          </p>
+
+          <h4>FORMULA HYBRID – LONDON</h4>
+          <p>
+            The team received the prestigious "Gracious Professionalism" Award, presented by automotive giant Fiat Chrysler Automobiles (FCA), in recognition of its professional conduct, engineering approach, and sportsmanship.
+          </p>
+
+          <p>
+            These achievements marked another significant chapter in the team's racing legacy, strengthening its commitment to innovation, engineering excellence, and international motorsports competitions.
+          </p>
+        </article>
+
+        <article className="vortex-legacy__year">
+          <h3>2018 – A Milestone in Our Racing Legacy</h3>
+
+          <h4>FORMULA HYBRID – LONDON</h4>
+          <p>
+            The team proudly represented Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid, London, competing against leading university teams in the Electric Vehicle category.
+          </p>
+
+          <p>
+            Securing an impressive 8th Overall Position among 12 participating teams, the team demonstrated its engineering capabilities, innovation, and determination in the field of electric vehicle technology.
+          </p>
+
+          <p>The achievement was particularly significant as the team was:</p>
+          <ul>
+            <li>The only team from India competing in the Electric Vehicle category.</li>
+            <li>One of only four Indian teams participating in the competition.</li>
+            <li>The sole team representing Kerala at the event.</li>
+          </ul>
+        </article>
+
+        <article className="vortex-legacy__year">
+          <h3>2019 – Another Milestone in Our Racing Legacy</h3>
+
+          <h4>FORMULA HYBRID – LONDON</h4>
+          <p>
+            The team once again proudly represented <strong>Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid, London</strong>, competing against leading university teams in the Electric Vehicle category.
+          </p>
+
+          <p>
+            Demonstrating consistent engineering excellence and competitive performance, the team secured an impressive 5th Overall Position among 12 participating teams in the Electric Vehicle category.
+          </p>
+
+          <p>The achievement was particularly noteworthy as the team stood out as:</p>
+          <ul>
+            <li>5th Overall in the Electric Vehicle Category, competing against 12 international teams.</li>
+            <li>One of only 3 teams representing India at the competition.</li>
+            <li>The  sole team representing Kerala, bringing international recognition to the state's student motorsports community.</li>
+          </ul>
+
+          <p>
+            This accomplishment further strengthened the team's international presence and highlighted its continued dedication to electric vehicle innovation, advanced engineering, and competitive motorsports.
+          </p>
+
+          <p>
+            From representing India to securing a place among the top international contenders, 2019 marked another proud chapter in our racing journey.
+          </p>
+        </article>
       </div>
     ),
   },
