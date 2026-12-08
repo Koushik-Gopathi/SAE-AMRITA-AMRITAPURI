@@ -568,3 +568,82 @@
   text-transform: uppercase;
   color: var(--red);
 }
+/* ---------- Vortex Motorsports racing legacy ---------- */
+.vortex-legacy {
+  display: grid;
+  gap: 28px;
+}
+
+.vortex-legacy__year {
+  position: relative;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: 8px;
+}
+
+.vortex-legacy__year h3 {
+  margin: 0 0 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.vortex-legacy__year h4 {
+  margin: 22px 0 10px;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--red);
+}
+
+.vortex-legacy__year p,
+.vortex-legacy__year li {
+  color: var(--fg-secondary);
+  font-size: 0.96rem;
+  line-height: 1.75;
+}
+
+.vortex-legacy__year p {
+  margin: 0 0 14px;
+}
+
+.vortex-legacy__year p:last-child {
+  margin-bottom: 0;
+}
+
+.vortex-legacy__year ul {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 18px;
+  padding-left: 22px;
+}
+
+.vortex-legacy__year li::marker {
+  color: var(--red);
+}
+
+.vortex-legacy__year strong {
+  color: var(--fg);
+}
+
+@media (max-width: 639px) {
+  .vortex-legacy {
+    gap: 18px;
+  }
+
+  .vortex-legacy__year {
+    padding: 20px;
+  }
+
+  .vortex-legacy__year p,
+  .vortex-legacy__year li {
+    font-size: 0.9rem;
+  }
+}

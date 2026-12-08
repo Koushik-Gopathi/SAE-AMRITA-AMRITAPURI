@@ -1,3 +1,4 @@
+
 import './ClubMedia.css'
 
 // Faint outline of the club's vehicle type, used behind the wordmark when a club has no logo yet.
@@ -41,6 +42,7 @@ export default function ClubMedia({ club, variant = 'card' }) {
       {club.photo && (
         <img src={club.photo} alt="" className="club-media__photo" loading={eager ? 'eager' : 'lazy'} />
       )}
+
       <div className="club-media__shade" aria-hidden="true" />
       <div className="club-media__stripes" aria-hidden="true" />
 
@@ -51,7 +53,9 @@ export default function ClubMedia({ club, variant = 'card' }) {
           <img
             src={club.logo}
             alt={`${club.name} logo`}
-            className={`club-media__logo club-media__logo--${club.logoShape}`}
+            className={`club-media__logo club-media__logo--${club.logoShape} ${
+              club.id === 'cross-crew' ? 'club-media__logo--offroad' : ''
+            }`}
             loading={eager ? 'eager' : 'lazy'}
           />
         ) : (
