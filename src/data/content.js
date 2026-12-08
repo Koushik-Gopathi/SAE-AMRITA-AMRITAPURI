@@ -248,6 +248,18 @@ export const contact = {
 }
 
 // ---------------------------------------------------------------------------
+// Registration banner shown at the end of every page (above the footer).
+// Set `show: false` to hide it when registrations close.
+export const announcement = {
+  show: true,
+  label: 'Registrations open',
+  title: 'Join SAE Amritapuri',
+  text: 'Registrations are open. To register or for any questions, email us and the chapter team will get back to you.',
+  email: contact.email,
+  subject: 'Registration - SAE Amritapuri',
+}
+
+// ---------------------------------------------------------------------------
 // Homepage: stats strip under the hero
 export const homeStats = [
   { value: 2009, label: 'Chapter founded' },

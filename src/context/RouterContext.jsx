@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { scrollToElement, scrollToTop } from '../utils/smoothScroll.js'
 
 const CLUB_DETAIL_PATHS = new Set([
   '/clubs/vortex-motorsports',
@@ -56,7 +57,7 @@ export function RouterProvider({ children }) {
     const tryScroll = () => {
       const el = document.getElementById(targetId)
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        scrollToElement(el)
         return
       }
       attempts += 1
@@ -82,11 +83,11 @@ export function RouterProvider({ children }) {
 
       if (targetId) {
         if (pathChanged) {
-          window.scrollTo({ top: 0, behavior: 'auto' })
+          scrollToTop({ smooth: false })
         }
         setTimeout(() => scrollToTarget(targetId), pathChanged ? 80 : 0)
       } else {
-        window.scrollTo({ top: 0, behavior: pathChanged ? 'auto' : 'smooth' })
+        scrollToTop({ smooth: !pathChanged })
       }
     },
     [pathname, scrollToTarget]

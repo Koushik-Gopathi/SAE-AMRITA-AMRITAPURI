@@ -496,3 +496,97 @@
     transition: none;
   }
 }
+
+/* ---------- Registration banner (top of the footer, every page) ---------- */
+.register-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+  margin-bottom: clamp(36px, 5vw, 56px);
+  padding: clamp(22px, 3.5vw, 36px) clamp(20px, 4vw, 44px);
+  border-radius: 14px;
+  background: var(--red);
+  color: #fff;
+}
+
+.register-band__copy {
+  max-width: 620px;
+}
+
+.register-band__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--red);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.register-band__badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: register-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes register-pulse {
+  50% { opacity: 0.25; }
+}
+
+.register-band h2 {
+  margin: 12px 0 6px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.register-band p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.6;
+}
+
+.register-band__email {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 22px;
+  border-radius: 10px;
+  background: #fff;
+  color: #111;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.register-band__email span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.register-band__email strong {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.register-band__email:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .register-band__badge i { animation: none; }
+}
