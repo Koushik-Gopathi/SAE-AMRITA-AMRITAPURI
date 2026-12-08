@@ -1,11 +1,13 @@
 
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
+import { HERO_MODELS, nextHeroModel } from '../../components/Car3D/models.js'
+import { setLenis } from '../../utils/smoothScroll.js'
 import StatsStrip from '../../sections/StatsStrip.jsx'
 import About from '../../sections/About.jsx'
 import Clubs from '../../sections/Clubs.jsx'
@@ -20,11 +22,24 @@ gsap.registerPlugin(ScrollTrigger)
 
 const Car3D = lazy(() => import('../../components/Car3D/Car3D.jsx'))
 
+// Hero model takes turns on each page load (F1 → bike → rocket → …).
+// `?model=f1|bike|rocket` forces one (handy for testing).
+// Chosen once per page load, so going to a club page and back keeps the same model.
+let modelThisLoad = null
+function chooseHeroModel() {
+  if (!modelThisLoad) {
+    const forced = new URLSearchParams(window.location.search).get('model')
+    modelThisLoad = HERO_MODELS.find((m) => m.id === forced) || nextHeroModel()
+  }
+  return modelThisLoad
+}
+
 const TITLE = ['SAE', 'AMRITAPURI']
 const EASE = [0.22, 1, 0.36, 1]
 
 export default function Home({ ready }) {
   const pageRef = useRef(null)
+  const [heroModel] = useState(chooseHeroModel)
   const state = ready ? 'shown' : 'hidden'
 
   useEffect(() => {
@@ -47,6 +62,7 @@ export default function Home({ ready }) {
       lenis.raf(time * 1000)
     }
 
+    setLenis(lenis)
     lenis.on('scroll', ScrollTrigger.update)
     gsap.ticker.add(updateLenis)
 
@@ -135,6 +151,7 @@ export default function Home({ ready }) {
       ctx.revert()
       gsap.ticker.remove(updateLenis)
       lenis.off('scroll', ScrollTrigger.update)
+      setLenis(null)
       lenis.destroy()
     }
   }, [ready])
@@ -163,12 +180,10 @@ export default function Home({ ready }) {
           transition={{ duration: 1, ease: EASE, delay: 0.6 }}
         >
           <Suspense fallback={null}>
-            {ready && <Car3D />}
+            {ready && <Car3D model={heroModel} />}
           </Suspense>
 
-          <span className="home__model-hint">
-            Drag to rotate · Click to rev &amp; change livery
-          </span>
+          <span className="home__model-hint">{heroModel.hint}</span>
         </motion.div>
 
         <main className="hero">

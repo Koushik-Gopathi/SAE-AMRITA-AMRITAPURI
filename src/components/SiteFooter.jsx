@@ -1,6 +1,6 @@
 import { useRouter } from '../context/RouterContext.jsx'
 import { CLUBS } from '../data/clubs.js'
-import { contact } from '../data/content.js'
+import { announcement, contact } from '../data/content.js'
 import { isModifiedClick } from '../utils/navigation.js'
 import '../sections/home.css'
 
@@ -22,6 +22,25 @@ export default function SiteFooter() {
 
   return (
     <footer className="site-footer">
+      {announcement.show && (
+        <div className="register-band">
+          <div className="register-band__copy">
+            <span className="register-band__badge">
+              <i aria-hidden="true" /> {announcement.label}
+            </span>
+            <h2>{announcement.title}</h2>
+            <p>{announcement.text}</p>
+          </div>
+          <a
+            className="register-band__email"
+            href={`mailto:${announcement.email}?subject=${encodeURIComponent(announcement.subject)}`}
+          >
+            <span>Email to register</span>
+            <strong>{announcement.email}</strong>
+          </a>
+        </div>
+      )}
+
       <div className="site-footer__grid">
         <div className="site-footer__brand">
           <span className="site-footer__logo">

@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
 import TopDownCar from './TopDownCar.jsx'
+import LoaderModel3D from './LoaderModel3D.jsx'
+import { chooseLoaderVehicle } from './vehicles.js'
 import './Loader.css'
 
 const DRIVE_SECONDS = 3.6
@@ -35,6 +37,9 @@ const smoothstep = (t) => {
 }
 
 export default function Loader({ onDone }) {
+  const [vehicle] = useState(chooseLoaderVehicle)
+  const [readyToDrive, setReadyToDrive] = useState(() => vehicle.type === 'svg')
+
   // One number (0 → 1) drives the whole animation.
   const progress = useMotionValue(0)
   const onDoneRef = useRef(onDone)
@@ -49,9 +54,31 @@ export default function Loader({ onDone }) {
   const smokeRef = useRef(null)
   const lastPuff = useRef(0)
   const reducedRef = useRef(false)
+  const motionRef = useRef({ x: -700, y: 700, angle: 0, drift: 0 })
 
-  // Moves the car, lays tyre marks and puffs smoke for the current progress.
-  // Done directly on the SVG nodes so React doesn't re-render 60 times a second.
+  const handleModelReady = useCallback(() => {
+    setReadyToDrive(true)
+  }, [])
+
+  // Hide tyre marks before progress starts so there is no initial flash while 3D assets load.
+  useEffect(() => {
+    if (!marksRef.current) return
+    for (const mark of marksRef.current.children) {
+      const len = mark.getTotalLength()
+      mark.style.strokeDasharray = len
+      mark.style.strokeDashoffset = len
+    }
+  }, [])
+
+  // Safety fallback so a slow/blocked 3D load never delays the loader indefinitely.
+  useEffect(() => {
+    if (readyToDrive) return
+    const fallback = setTimeout(() => setReadyToDrive(true), 1500)
+    return () => clearTimeout(fallback)
+  }, [readyToDrive])
+
+  // Moves the vehicle, lays tyre marks and puffs smoke for the current progress.
+  // Done directly on the SVG/Three nodes so React doesn't re-render 60 times a second.
   useMotionValueEvent(progress, 'change', (p) => {
     const route = routeRef.current
     if (!route) return
@@ -66,14 +93,19 @@ export default function Loader({ onDone }) {
     const behind = route.getPointAtLength(Math.max(s - 1, 0))
     const heading = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI
 
-    // How far into the donut we are (0 → 1), and how sideways the car is.
+    // How far into the donut we are (0 → 1), and how sideways the vehicle is.
     const loopT = (s - entryLen) / loopLen
     const ramp = 120 / loopLen
     const drift = smoothstep(loopT / ramp) * smoothstep((1 - loopT) / ramp)
     const wobble = Math.sin(loopT * 30) * 3 * drift
     const angle = heading - (MAX_DRIFT_DEG + wobble) * drift
 
-    carRef.current.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle}) scale(0.75)`)
+    motionRef.current.x = here.x
+    motionRef.current.y = here.y
+    motionRef.current.angle = angle
+    motionRef.current.drift = drift
+
+    carRef.current?.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle}) scale(0.75)`)
 
     for (const mark of marksRef.current.children) {
       const len = mark.getTotalLength()
@@ -96,11 +128,12 @@ export default function Loader({ onDone }) {
     }
   })
 
-  // The SAE badge fades up once the car is halfway round the donut.
+  // The SAE badge fades up once the vehicle is halfway round the donut.
   const badgeOpacity = useTransform(progress, [0.45, 0.65], [0, 1])
   const badgeScale = useTransform(progress, [0.45, 0.65], [0.85, 1])
 
   useEffect(() => {
+    if (!readyToDrive) return
     reducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let timer
     const controls = animate(progress, 1, {
@@ -114,7 +147,7 @@ export default function Loader({ onDone }) {
       controls.stop()
       clearTimeout(timer)
     }
-  }, [progress])
+  }, [progress, readyToDrive])
 
   return (
     <motion.div
@@ -141,7 +174,7 @@ export default function Loader({ onDone }) {
         <path ref={loopRef} d={LOOP} fill="none" stroke="none" />
         <path ref={exitRef} d={EXIT} fill="none" stroke="none" />
 
-        {/* tyre marks, drawn in as the car goes round */}
+        {/* tyre marks, drawn in as the vehicle goes round */}
         <g ref={marksRef} className="loader__marks">
           {MARKS.map((d) => (
             <path key={d} d={d} fill="none" stroke="var(--loader-marks)" strokeWidth="8" strokeLinecap="round" />
@@ -158,10 +191,16 @@ export default function Loader({ onDone }) {
         </motion.g>
 
         <g ref={smokeRef} />
-        <g ref={carRef} transform="translate(-200 -200)">
-          <TopDownCar />
-        </g>
+        {vehicle.type === 'svg' && (
+          <g ref={carRef} transform="translate(-700 700)">
+            <TopDownCar />
+          </g>
+        )}
       </svg>
+
+      {vehicle.type === '3d' && (
+        <LoaderModel3D vehicle={vehicle} motionRef={motionRef} onReady={handleModelReady} />
+      )}
     </motion.div>
   )
 }
