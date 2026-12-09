@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
 import TopDownCar from './TopDownCar.jsx'
-import LoaderModel3D from './LoaderModel3D.jsx'
-import { chooseLoaderVehicle } from './vehicles.js'
 import './Loader.css'
 
 const DRIVE_SECONDS = 3.6
@@ -37,9 +35,6 @@ const smoothstep = (t) => {
 }
 
 export default function Loader({ onDone }) {
-  const [vehicle] = useState(chooseLoaderVehicle)
-  const [readyToDrive, setReadyToDrive] = useState(() => vehicle.type === 'svg')
-
   // One number (0 → 1) drives the whole animation.
   const progress = useMotionValue(0)
   const onDoneRef = useRef(onDone)
@@ -54,13 +49,8 @@ export default function Loader({ onDone }) {
   const smokeRef = useRef(null)
   const lastPuff = useRef(0)
   const reducedRef = useRef(false)
-  const motionRef = useRef({ x: -700, y: 700, angle: 0, drift: 0 })
 
-  const handleModelReady = useCallback(() => {
-    setReadyToDrive(true)
-  }, [])
-
-  // Hide tyre marks before progress starts so there is no initial flash while 3D assets load.
+  // Hide tyre marks before progress starts so there is no initial flash.
   useEffect(() => {
     if (!marksRef.current) return
     for (const mark of marksRef.current.children) {
@@ -69,13 +59,6 @@ export default function Loader({ onDone }) {
       mark.style.strokeDashoffset = len
     }
   }, [])
-
-  // Safety fallback so a slow/blocked 3D load never delays the loader indefinitely.
-  useEffect(() => {
-    if (readyToDrive) return
-    const fallback = setTimeout(() => setReadyToDrive(true), 1500)
-    return () => clearTimeout(fallback)
-  }, [readyToDrive])
 
   // Moves the vehicle, lays tyre marks and puffs smoke for the current progress.
   // Done directly on the SVG/Three nodes so React doesn't re-render 60 times a second.
@@ -99,11 +82,6 @@ export default function Loader({ onDone }) {
     const drift = smoothstep(loopT / ramp) * smoothstep((1 - loopT) / ramp)
     const wobble = Math.sin(loopT * 30) * 3 * drift
     const angle = heading - (MAX_DRIFT_DEG + wobble) * drift
-
-    motionRef.current.x = here.x
-    motionRef.current.y = here.y
-    motionRef.current.angle = angle
-    motionRef.current.drift = drift
 
     carRef.current?.setAttribute('transform', `translate(${here.x} ${here.y}) rotate(${angle}) scale(0.75)`)
 
@@ -133,7 +111,6 @@ export default function Loader({ onDone }) {
   const badgeScale = useTransform(progress, [0.45, 0.65], [0.85, 1])
 
   useEffect(() => {
-    if (!readyToDrive) return
     reducedRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let timer
     const controls = animate(progress, 1, {
@@ -147,7 +124,7 @@ export default function Loader({ onDone }) {
       controls.stop()
       clearTimeout(timer)
     }
-  }, [progress, readyToDrive])
+  }, [progress])
 
   return (
     <motion.div
@@ -191,16 +168,11 @@ export default function Loader({ onDone }) {
         </motion.g>
 
         <g ref={smokeRef} />
-        {vehicle.type === 'svg' && (
-          <g ref={carRef} transform="translate(-700 700)">
-            <TopDownCar />
-          </g>
-        )}
+        <g ref={carRef} transform="translate(-700 700)">
+          <TopDownCar />
+        </g>
       </svg>
 
-      {vehicle.type === '3d' && (
-        <LoaderModel3D vehicle={vehicle} motionRef={motionRef} onReady={handleModelReady} />
-      )}
     </motion.div>
   )
 }

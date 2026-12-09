@@ -6,7 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
-import { HERO_MODELS, nextHeroModel } from '../../components/Car3D/models.js'
+import { HERO_MODELS } from '../../components/Car3D/models.js'
 import { setLenis } from '../../utils/smoothScroll.js'
 import StatsStrip from '../../sections/StatsStrip.jsx'
 import About from '../../sections/About.jsx'
@@ -22,16 +22,16 @@ gsap.registerPlugin(ScrollTrigger)
 
 const Car3D = lazy(() => import('../../components/Car3D/Car3D.jsx'))
 
-// Hero model takes turns on each page load (F1 → bike → rocket → …).
-// `?model=f1|bike|rocket` forces one (handy for testing).
-// Chosen once per page load, so going to a club page and back keeps the same model.
-let modelThisLoad = null
-function chooseHeroModel() {
-  if (!modelThisLoad) {
+// The hero starts on the F1 car; visitors flip through the models with the
+// previous / next buttons. `?model=f1|bike|rocket` starts on another one (handy for testing).
+// Remembered for the page load, so going to a club page and back keeps the same model.
+let heroIndexThisLoad = null
+function firstHeroIndex() {
+  if (heroIndexThisLoad === null) {
     const forced = new URLSearchParams(window.location.search).get('model')
-    modelThisLoad = HERO_MODELS.find((m) => m.id === forced) || nextHeroModel()
+    heroIndexThisLoad = Math.max(0, HERO_MODELS.findIndex((m) => m.id === forced))
   }
-  return modelThisLoad
+  return heroIndexThisLoad
 }
 
 const TITLE = ['SAE', 'AMRITAPURI']
@@ -39,7 +39,14 @@ const EASE = [0.22, 1, 0.36, 1]
 
 export default function Home({ ready }) {
   const pageRef = useRef(null)
-  const [heroModel] = useState(chooseHeroModel)
+  const [heroIndex, setHeroIndex] = useState(firstHeroIndex)
+  const heroModel = HERO_MODELS[heroIndex]
+  const stepHero = (dir) =>
+    setHeroIndex((i) => {
+      const next = (i + dir + HERO_MODELS.length) % HERO_MODELS.length
+      heroIndexThisLoad = next
+      return next
+    })
   const state = ready ? 'shown' : 'hidden'
 
   useEffect(() => {
@@ -183,6 +190,18 @@ export default function Home({ ready }) {
             {ready && <Car3D model={heroModel} />}
           </Suspense>
 
+          <div className="home__model-nav">
+            <button type="button" className="home__model-btn" onClick={() => stepHero(-1)} aria-label="Previous model">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <p className="home__model-name" aria-live="polite">
+              <span>{String(heroIndex + 1).padStart(2, '0')} / {String(HERO_MODELS.length).padStart(2, '0')}</span>
+              {heroModel.name}
+            </p>
+            <button type="button" className="home__model-btn" onClick={() => stepHero(1)} aria-label="Next model">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
           <span className="home__model-hint">{heroModel.hint}</span>
         </motion.div>
 
