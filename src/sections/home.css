@@ -173,10 +173,6 @@
   transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.season:hover .season__media img {
-  transform: scale(1.05);
-}
-
 .season__ghost {
   position: absolute;
   inset: 0;
@@ -204,10 +200,24 @@
 }
 
 .season__body {
-  padding: 18px 20px 22px;
+  padding: 16px 20px 18px;
 }
 
-.season__event {
+.season__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.season__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -215,22 +225,160 @@
   color: var(--red);
 }
 
-.season__event span {
+.season__more::after {
+  content: '';
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Club pages: the whole card opens the details panel */
+.season__open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.season__open:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: -2px;
+}
+
+.season--clickable:hover .season__more::after {
+  width: 30px;
+}
+
+.season:hover .season__media img,
+.season__open:focus-visible .season__media img {
+  transform: scale(1.05);
+}
+
+/* ---------- SEASON DETAILS PANEL ---------- */
+.season-dialog {
+  width: min(720px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  overflow: auto;
+}
+
+.season-dialog::backdrop {
+  background: rgba(5, 5, 7, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.season-dialog[open] {
+  animation: season-dialog-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes season-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+.season-dialog__panel {
+  position: relative;
+}
+
+.season-dialog__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #0a0a0c;
+}
+
+.season-dialog__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(10, 10, 12, 0.7);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+
+.season-dialog__close:hover,
+.season-dialog__close:focus-visible {
+  background: var(--red);
+}
+
+.season-dialog__close svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.season-dialog__body {
+  padding: 24px 28px 30px;
+  border-top: 3px solid var(--red);
+}
+
+.season-dialog__meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+}
+
+.season-dialog__meta span {
+  padding: 4px 10px;
+  background: var(--red);
+  color: #ffffff;
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.season-dialog__car {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-.season h3 {
+.season-dialog h3 {
+  margin: 8px 0 10px;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.15rem;
-  line-height: 1.25;
+  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  line-height: 1.3;
   color: var(--fg);
-  margin: 8px 0 6px;
 }
 
-.season__detail {
-  font-size: 0.88rem;
-  line-height: 1.5;
+.season-dialog__detail {
+  font-size: 0.98rem;
+  line-height: 1.6;
   color: var(--fg-secondary);
 }
 
@@ -494,6 +642,10 @@
   .season,
   .season__media img {
     transition: none;
+  }
+
+  .season-dialog[open] {
+    animation: none;
   }
 }
 

@@ -36,9 +36,9 @@
   --loader-marks: #26262B;
   --loader-puff: rgba(210, 210, 220, 0.14);
 
-  /* Archivo's heavy grotesque echoes the SAE logo lettering; Inter keeps body text easy to read */
+  /* Same pairing as IIT Bombay Racing: Orbitron for headings, Inter for body text */
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
+  --font-display: 'Orbitron', 'Inter', system-ui, sans-serif;
 }
 
 [data-theme='light'] {
