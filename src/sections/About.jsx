@@ -29,6 +29,7 @@ export default function About() {
             src="/images/team-amritapuri.jpg"
             alt="SAE Amritapuri formula team with their car outside the Amritapuri campus"
             loading="lazy"
+            style={{ width: '100%', height: 'auto', display: 'block', border: '1px solid #e2e8f0' }}
           />
           <figcaption>Formula team with their SAE SUPRA car, Amritapuri campus</figcaption>
         </Reveal>
