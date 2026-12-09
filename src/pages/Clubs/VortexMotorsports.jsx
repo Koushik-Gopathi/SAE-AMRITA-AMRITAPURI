@@ -1,7 +1,12 @@
 import ClubDetailLayout from '../../components/ClubDetail/ClubDetailLayout.jsx'
+import SeasonCard from '../../components/SeasonCard.jsx'
 import { getClubById } from '../../data/clubs.js'
+import { legacy } from '../../data/content.js'
 
 const club = getClubById('vortex-motorsports')
+
+// Formula cars with a photo, from the chapter's track record. Click one for its result.
+const CARS = legacy.filter((season) => season.image?.startsWith('/images/cars/'))
 
 /**
  * Vortex Motorsports content, from the Vortex Amrita Racing sponsorship proposal (2027).
@@ -209,17 +214,15 @@ const SECTIONS = [
   },
   {
     id: 'gallery',
-    type: 'gallery',
     eyebrow: 'Media',
     title: 'Cars through the years',
-    content: [
-      { src: '/images/cars/supra-2011.jpg', caption: 'SAE SUPRA 2011' },
-      { src: '/images/cars/supra-2012.jpg', caption: 'SAE SUPRA 2012' },
-      { src: '/images/cars/supra-2015.jpg', caption: 'SAE SUPRA 2015' },
-      { src: '/images/cars/supra-2016.jpg', caption: 'SAE SUPRA 2016' },
-      { src: '/images/cars/supra-2017.jpg', caption: 'SAE SUPRA 2017' },
-      { src: '/images/cars/formula-hybrid-2019.jpg', caption: 'Formula Hybrid 2019' },
-    ],
+    render: () => (
+      <div className="legacy__grid">
+        {CARS.map((season) => (
+          <SeasonCard key={season.year} season={season} details />
+        ))}
+      </div>
+    ),
   },
   {
     id: 'contact',

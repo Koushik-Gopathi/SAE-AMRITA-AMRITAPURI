@@ -51,7 +51,7 @@ const SECTIONS = [
     render: () => (
       <div className="legacy__grid">
         {HERITAGE.map((season) => (
-          <SeasonCard key={season.year} season={season} />
+          <SeasonCard key={season.year} season={season} details />
         ))}
       </div>
     ),

@@ -1,8 +1,9 @@
 /**
- * 3D models for the home hero. They take turns in this order on each page load:
- * F1 car → bike → rocket → F1 car → …
- * Add a model here (file in /public/models) to put it into the rotation.
+ * 3D models for the home hero. Visitors flip through them with the
+ * previous / next buttons, in this order. Add a model here (file in
+ * /public/models) to add it to the hero.
  *
+ * name     shown under the model, next to the previous / next buttons
  * size     length of the model's longest side (or `fitAxis`) in scene units
  * click    what a click does: 'livery' (rev + repaint), 'wheelie', 'launch'
  *
@@ -13,6 +14,7 @@
 export const HERO_MODELS = [
   {
     id: 'f1',
+    name: 'Formula car',
     url: '/models/f1.glb',
     size: 6,
     click: 'livery',
@@ -36,6 +38,7 @@ export const HERO_MODELS = [
   },
   {
     id: 'bike',
+    name: 'Sport bike',
     url: '/models/sport-bike.glb',
     size: 4.6,
     click: 'wheelie',
@@ -43,6 +46,7 @@ export const HERO_MODELS = [
   },
   {
     id: 'rocket',
+    name: 'Rocket',
     url: '/models/launch-rocket.glb',
     size: 4.4,
     fitAxis: 'y',
@@ -53,19 +57,3 @@ export const HERO_MODELS = [
     lettering: { text: 'SAE', color: '#d90000', y: 0.6, radius: 0.1245, height: 0.12, arc: 1.9, sides: 2 },
   },
 ]
-
-const TURN_KEY = 'sae-hero-model'
-
-// Next model in the loop. The position is remembered in the visitor's browser;
-// the first visit (or a browser that blocks storage) starts with the F1 car.
-export function nextHeroModel() {
-  let index = 0
-  try {
-    const last = HERO_MODELS.findIndex((m) => m.id === localStorage.getItem(TURN_KEY))
-    index = last === -1 ? 0 : (last + 1) % HERO_MODELS.length
-    localStorage.setItem(TURN_KEY, HERO_MODELS[index].id)
-  } catch {
-    index = 0
-  }
-  return HERO_MODELS[index]
-}
