@@ -10,6 +10,9 @@ import {
 } from '@react-three/drei'
 import * as THREE from 'three'
 import { HERO_MODELS } from './models.js'
+
+// Load every hero model up front so switching between them is instant.
+HERO_MODELS.forEach((m) => useGLTF.preload(m.url))
 import { buildDriver, DRIVER_NAME } from './driver.js'
 import { buildLettering, LETTERING_NAME } from './lettering.js'
 
@@ -22,6 +25,8 @@ function HeroModel({ config }) {
   const wheels = useRef([])
   const paints = useRef({})
   const motion = useRef(null)
+  const appear = useRef(null)
+  const appearT = useRef(0)
 
   const { scale, size } = useMemo(() => {
     const box = new THREE.Box3().setFromObject(scene)
@@ -62,6 +67,13 @@ function HeroModel({ config }) {
   }, [livery, config])
 
   useFrame((_, dt) => {
+    // Grow in gently when this model is switched to.
+    if (appear.current && appearT.current < 1) {
+      appearT.current = Math.min(1, appearT.current + dt * 2.2)
+      const e = 1 - Math.pow(1 - appearT.current, 3)
+      appear.current.scale.setScalar(0.82 + 0.18 * e)
+    }
+
     boost.current *= 0.97
     const b = boost.current
 
@@ -88,6 +100,7 @@ function HeroModel({ config }) {
 
   return (
     <>
+      <group ref={appear} scale={0.82}>
       <group position={pivot}>
         <group ref={motion}>
           <group position={pivot.map((v) => -v)}>
@@ -102,6 +115,7 @@ function HeroModel({ config }) {
             </Center>
           </group>
         </group>
+      </group>
       </group>
       <ContactShadows position={[0, -size.y / 2 + 0.02, 0]} opacity={0.45} scale={9} blur={2.4} far={2} />
     </>
@@ -123,7 +137,9 @@ export default function Car3D({ model = HERO_MODELS[0] }) {
           <Lightformer form="rect" intensity={1.5} position={[-5, 2, -5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
         </Environment>
         <directionalLight position={[5, 6, 3]} intensity={1.3} castShadow />
-        <HeroModel config={model} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HeroModel key={model.id} config={model} />
       </Suspense>
 
       <OrbitControls

@@ -12,7 +12,7 @@ function drawText(canvas, { text, color }) {
   ctx.fillStyle = color
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font = `900 ${Math.round(canvas.height * 0.78)}px Archivo, "Arial Black", Arial, sans-serif`
+  ctx.font = `900 ${Math.round(canvas.height * 0.78)}px Orbitron, "Arial Black", Arial, sans-serif`
   ctx.fillText(text, canvas.width / 2, canvas.height / 2 + canvas.height * 0.04, canvas.width * 0.96)
 }
 
@@ -26,7 +26,7 @@ export function buildLettering({ text, color, y, radius, height, arc, sides = 2 
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
 
-  // Redraw once the site font has loaded, so the letters use Archivo.
+  // Redraw once the site font has loaded, so the letters use Orbitron.
   document.fonts?.ready.then(() => {
     drawText(canvas, { text, color })
     texture.needsUpdate = true
