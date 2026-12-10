@@ -7,31 +7,31 @@ import { drawCardCanvas, loadCardImage } from './cardArt.js'
 import './VortexSpiral.css'
 
 const N = VORTEX_CARS.length
-const CARD_W = 3.1
-const CARD_H = 1.9375
+const CARD_W = 2.5
+const CARD_H = 1.5625
 const W_SEGS = 40
 
 const WIDE_RIG = {
-  axisX: 1.75,
-  axisY: -0.4,
-  r: 3.15,
-  step: 1.02,
-  dz: 1.95,
-  z0: -5.0,
-  tilt: 1.02,
+  axisX: 1.6,
+  axisY: -0.62,
+  r: 2.55,
+  step: 0.86,
+  dz: 1.7,
+  z0: -5.6,
+  tilt: 0.86,
   theta0: 2.75,
   dir: -1,
-  fov: 52,
+  fov: 50,
 }
 
 const TALL_RIG = {
-  axisX: 0.7,
-  axisY: -0.7,
-  r: 2.75,
-  step: 1.04,
-  dz: 2.0,
-  z0: -6.0,
-  tilt: 1.08,
+  axisX: 0.65,
+  axisY: -0.75,
+  r: 2.3,
+  step: 0.88,
+  dz: 1.75,
+  z0: -6.4,
+  tilt: 0.95,
   theta0: 1.95,
   dir: -1,
   fov: 64,
@@ -47,58 +47,12 @@ const BG_VERT = /* glsl */ `
 
 const BG_FRAG = /* glsl */ `
   precision highp float;
-  varying vec2 vUv;
-  uniform vec2 uResolution;
-  uniform vec2 uCorePixel;
   uniform vec3 uStageColor;
-  uniform vec3 uAccent;
-  uniform float uSpin;
-  uniform float uDisp;
-  uniform float uTravel;
   uniform float uOpenAmount;
-  uniform float uIsLight;
-  uniform float uTime;
-
-  float hash12(vec2 p) {
-    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-    p3 += dot(p3, p3.yzx + 33.33);
-    return fract((p3.x + p3.y) * p3.z);
-  }
 
   void main() {
-    float h = max(uResolution.y, 1.0);
-    vec2 p = (gl_FragCoord.xy - uCorePixel) / h;
-    float r = length(p);
-    float aspect = uResolution.x / h;
-
-    float vignette = smoothstep(1.3, 0.15, length((vUv - 0.5) * vec2(aspect, 1.0)));
-
-    float rings = pow(
-      1.0 - abs(fract(log(r + 0.001) * 2.4 - uTravel) - 0.5) * 2.0,
-      22.0
-    ) * smoothstep(0.06, 0.35, r) * exp(-1.1 * r);
-
-    float halo = exp(-4.8 * r);
-    vec3 tint = mix(vec3(1.0, 0.96, 0.95), uAccent, 0.5);
-
-    vec3 col;
-    if (uIsLight > 0.5) {
-      col = uStageColor * mix(0.92, 1.0, vignette);
-      col = mix(col, mix(vec3(1.0), uAccent, 0.16), halo * 0.16);
-      col -= vec3(0.015) * rings;
-      col = mix(col, vec3(0.955, 0.95, 0.94), uOpenAmount * 0.55);
-    } else {
-      col = uStageColor * mix(0.62, 1.0, vignette)
-        + tint * (halo * 0.13)
-        + vec3(1.0) * rings * 0.022;
-      col *= (1.0 - uOpenAmount * 0.6);
-    }
-
-    float grainAmp = mix(0.04, 0.028, uIsLight);
-    float grain = (hash12(gl_FragCoord.xy + fract(uTime * 60.0) * 100.0) - 0.5) * grainAmp;
-    col = clamp(col + grain, 0.0, 1.0);
-
-    gl_FragColor = vec4(col, 1.0);
+    float alpha = uOpenAmount * 0.55;
+    gl_FragColor = vec4(uStageColor, alpha);
   }
 `
 
@@ -133,9 +87,9 @@ const CARD_FRAG = /* glsl */ `
   uniform float uAlpha;
 
   void main() {
-    vec2 halfSize = vec2(1.55, 0.96875);
+    vec2 halfSize = vec2(1.25, 0.78125);
     vec2 p = (vUv - 0.5) * halfSize * 2.0;
-    float rad = 0.105;
+    float rad = 0.085;
     vec2 q = abs(p) - (halfSize - rad);
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rad;
     float aa = fwidth(d) * 1.2;
@@ -241,7 +195,7 @@ function AnimatedStat({ valueStr, active }) {
 }
 
 export default function VortexSpiral({ id }) {
-  const { theme, toggleTheme } = useTheme()
+  const { theme } = useTheme()
   const isLight = theme === 'light'
 
   const rootRef = useRef(null)
@@ -258,8 +212,6 @@ export default function VortexSpiral({ id }) {
   const [hintGone, setHintGone] = useState(false)
   const [openIndex, setOpenIndex] = useState(null)
   const [indexOpen, setIndexOpen] = useState(false)
-  const [contactOpen, setContactOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [hoverBrand, setHoverBrand] = useState(null)
   const [grabbing, setGrabbing] = useState(false)
   const [webglFailed, setWebglFailed] = useState(false)
@@ -268,7 +220,7 @@ export default function VortexSpiral({ id }) {
   // Mutable simulation refs shared with the requestAnimationFrame loop
   const simRef = useRef({
     target: 0,
-    disp: -5.5,
+    disp: 0,
     vel: 0,
     warp: 0,
     spin: 0,
@@ -282,7 +234,7 @@ export default function VortexSpiral({ id }) {
     lookX: 0,
     lookY: 0,
     accent: new THREE.Color(VORTEX_CARS[0].color),
-    stageColor: new THREE.Color(isLight ? '#f5f3f2' : '#0d0809'),
+    stageColor: new THREE.Color(isLight ? '#ffffff' : '#0b0b0d'),
     isLight: isLight ? 1 : 0,
     openIndex: null,
     indexOpen: false,
@@ -306,7 +258,7 @@ export default function VortexSpiral({ id }) {
 
   useEffect(() => {
     simRef.current.isLight = isLight ? 1 : 0
-    simRef.current.stageColor.set(isLight ? '#f5f3f2' : '#0d0809')
+    simRef.current.stageColor.set(isLight ? '#ffffff' : '#0b0b0d')
   }, [isLight])
 
   useEffect(() => {
@@ -351,7 +303,6 @@ export default function VortexSpiral({ id }) {
       sim.target = clamped
       setOpenIndex(clamped)
       setIndexOpen(false)
-      setContactOpen(false)
       setHoverBrand(null)
       scrollToCard(clamped, true)
     },
@@ -398,7 +349,6 @@ export default function VortexSpiral({ id }) {
       if (e.key === 'Escape') {
         if (openIndex !== null) closeCase()
         if (indexOpen) setIndexOpen(false)
-        if (contactOpen) setContactOpen(false)
       } else if (openIndex !== null) {
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
           e.preventDefault()
@@ -411,7 +361,7 @@ export default function VortexSpiral({ id }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [openIndex, indexOpen, contactOpen, closeCase, openCase])
+  }, [openIndex, indexOpen, closeCase, openCase])
 
   // Main Three.js + Card Art + Scroll/Snap engine
   useEffect(() => {
@@ -431,7 +381,7 @@ export default function VortexSpiral({ id }) {
       renderer = new THREE.WebGLRenderer({
         canvas: canvasEl,
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
       })
     } catch {
@@ -448,12 +398,13 @@ export default function VortexSpiral({ id }) {
     }
 
     renderer.outputColorSpace = THREE.LinearSRGBColorSpace
+    renderer.setClearColor(0x000000, 0)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 120)
 
-    // Full-screen background triangle
+    // Full-screen background triangle (transparent aura blending seamlessly into page bg)
     const bgGeo = new THREE.BufferGeometry()
     bgGeo.setAttribute(
       'position',
@@ -462,6 +413,7 @@ export default function VortexSpiral({ id }) {
     const bgMat = new THREE.ShaderMaterial({
       vertexShader: BG_VERT,
       fragmentShader: BG_FRAG,
+      transparent: true,
       depthTest: false,
       depthWrite: false,
       uniforms: {
@@ -700,7 +652,7 @@ export default function VortexSpiral({ id }) {
           computeScrollProgress()
           if (!sim.hasEntered) {
             sim.hasEntered = true
-            sim.disp = sim.reduced ? sim.target : sim.target - 5.5
+            sim.disp = sim.reduced ? sim.target : Math.max(0, sim.target) - 0.55
           }
         }
         if (inView && tabVisible && !rafId) {
@@ -755,12 +707,12 @@ export default function VortexSpiral({ id }) {
         camera.updateProjectionMatrix()
       }
 
-      // Exponential motion state (slower, calmer scroll pacing; hold intro until page loader finishes)
+      // Exponential motion state (consistent position/direction on every reload; no runaway spin)
       const loaderActive = document.body.style.overflow === 'hidden'
       const dispRate = sim.reduced ? 40 : 3.2
       const prevDisp = sim.disp
       if (loaderActive && !sim.reduced) {
-        sim.disp = sim.target - 5.5
+        sim.disp = Math.max(0, sim.target) - 0.55
       } else if (sim.hasEntered || sim.reduced) {
         sim.disp += (sim.target - sim.disp) * (1 - Math.exp(-dispRate * dt))
       }
@@ -770,9 +722,8 @@ export default function VortexSpiral({ id }) {
       const warpTarget = sim.reduced ? 0 : clamp(Math.abs(instVel) * 0.22, 0, 0.9)
       sim.warp += (warpTarget - sim.warp) * (1 - Math.exp(-4 * dt))
 
-      if (!sim.reduced) {
-        sim.spin += dt * 0.03 * (1 - sim.openAmount * 0.7)
-      }
+      // Keep spiral locked to canonical orientation so reloads & scroll direction stay identical
+      sim.spin = 0
       const travel = sim.reduced ? sim.disp * 0.5 : sim.disp * 0.5 + (now / 1000) * 0.04
 
       const openAmtTarget = sim.openIndex !== null ? 1 : 0
@@ -977,8 +928,8 @@ export default function VortexSpiral({ id }) {
 
         const openCurvFade = 1 - smoothstep(0.12, 0.85, op)
         const k = sim.reduced
-          ? 0.13 * openCurvFade
-          : 0.13 * (1 + sim.warp * 0.45) * (1 - st.hover * 0.3) * openCurvFade
+          ? 0.42 * openCurvFade
+          : 0.42 * (1 + sim.warp * 0.9) * (1 - st.hover * 0.25) * openCurvFade
         if (Math.abs(k - st.lastK) > 1e-4) {
           st.lastK = k
           bendCardGeometry(cardGeos[j], cardBaseXYs[j], k)
@@ -1043,16 +994,6 @@ export default function VortexSpiral({ id }) {
     }
   }
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText('vortexmotorsportsamrita@gmail.com')
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    } catch {
-      setCopied(false)
-    }
-  }
-
   const activeCase = openIndex !== null ? VORTEX_CARS[openIndex] : null
 
   return (
@@ -1099,78 +1040,12 @@ export default function VortexSpiral({ id }) {
           <nav className="vx__nav" aria-label="Vortex showcase controls">
             <button
               type="button"
-              className="vx__pill vx__theme"
-              onClick={toggleTheme}
-              aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-              title={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-            >
-              <svg className="vx__sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                <circle cx="10" cy="10" r="3.6" />
-                <path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1" />
-              </svg>
-              <svg className="vx__moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-                <path d="M15.6 12.4A6.2 6.2 0 0 1 7.6 4.4a6.2 6.2 0 1 0 8 8Z" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
               className="vx__pill"
               aria-expanded={indexOpen}
-              onClick={() => {
-                setContactOpen(false)
-                setIndexOpen((o) => !o)
-              }}
+              onClick={() => setIndexOpen((o) => !o)}
             >
               Index <sup>{N}</sup>
             </button>
-
-            <div className="vx__contact-wrap">
-              <button
-                type="button"
-                className="vx__pill"
-                aria-expanded={contactOpen}
-                onClick={() => {
-                  setIndexOpen(false)
-                  setContactOpen((o) => !o)
-                }}
-              >
-                Contact
-              </button>
-
-              <div className={`vx__contact-pop ${contactOpen ? 'is-open' : ''}`} aria-hidden={!contactOpen}>
-                <p className="vx__contact-copy">
-                  Vortex Amrita Racing — Formula Student team of SAE Amritapuri. Fifteen years of building and racing student formula cars.
-                </p>
-
-                <button
-                  type="button"
-                  className={`vx__email-btn ${copied ? 'is-copied' : ''}`}
-                  onClick={handleCopyEmail}
-                >
-                  <span>vortexmotorsportsamrita@gmail.com</span>
-                  <span className="vx__email-icons" aria-hidden="true">
-                    <svg className="vx__copy-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="7" y="7" width="9" height="9" rx="2" />
-                      <path d="M4 13V5a2 2 0 0 1 2-2h8" />
-                    </svg>
-                    <svg className="vx__check" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M4.5 10.5l3.5 3.5 7.5-8" />
-                    </svg>
-                  </span>
-                </button>
-                <span className="vx__sr-only" aria-live="polite">
-                  {copied ? 'Email copied' : ''}
-                </span>
-
-                <div className="vx__contact-links">
-                  <a href="mailto:vortexmotorsportsamrita@gmail.com">Email</a>
-                  <a href="https://www.instagram.com/vortexmotorsports_/" target="_blank" rel="noreferrer">
-                    Instagram
-                  </a>
-                </div>
-              </div>
-            </div>
           </nav>
         </header>
 
@@ -1373,9 +1248,10 @@ export default function VortexSpiral({ id }) {
                 type="button"
                 className={`vx__index-row ${i === activeIndex ? 'is-cur' : ''}`}
                 style={{ '--i': i }}
-                onMouseEnter={() => scrollToCard(i)}
-                onFocus={() => scrollToCard(i)}
-                onClick={() => openCase(i)}
+                onClick={() => {
+                  setIndexOpen(false)
+                  setTimeout(() => scrollToCard(i, false), 20)
+                }}
               >
                 <span className="vx__index-num">{String(i + 1).padStart(2, '0')}</span>
                 <span className="vx__index-dot" style={{ background: c.color }} aria-hidden="true" />
