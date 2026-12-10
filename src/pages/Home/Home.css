@@ -34,9 +34,9 @@
   height: 60vw;
   right: -20vw;
   top: -10vw;
-  background: radial-gradient(circle, var(--hero-glow), transparent 60%);
-  filter: blur(40px);
+  background: radial-gradient(circle, var(--hero-glow), transparent 62%);
   animation: glow-drift 10s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 @keyframes glow-drift {
