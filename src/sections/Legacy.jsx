@@ -1,6 +1,10 @@
-import Reveal from '../components/Reveal.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
-import SeasonCard from '../components/SeasonCard.jsx'
+// Three versions to compare: render <LegacyGrid>, <LegacyStack> or <LegacyTunnel> below.
+/* eslint-disable no-unused-vars */
+import LegacyTunnel from '../components/LegacyTunnel/LegacyTunnel.jsx'
+import LegacyStack from '../components/LegacyStack/LegacyStack.jsx'
+/* eslint-enable no-unused-vars */
+import LegacyGrid from '../components/LegacyGrid/LegacyGrid.jsx'
 import { legacy } from '../data/content.js'
 import './home.css'
 
@@ -12,13 +16,7 @@ export default function Legacy() {
         the results that set the standard for every team that followed.
       </SectionHeading>
 
-      <div className="legacy__grid">
-        {legacy.map((season, i) => (
-          <Reveal key={season.year} delay={(i % 4) * 0.06}>
-            <SeasonCard season={season} />
-          </Reveal>
-        ))}
-      </div>
+      <LegacyGrid seasons={legacy} />
     </section>
   )
 }

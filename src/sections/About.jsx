@@ -1,6 +1,7 @@
 import Reveal from '../components/Reveal.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
-import { about } from '../data/content.js'
+import DriftStory from '../components/Drift/DriftStory.jsx'
+import { about, wix } from '../data/content.js'
 import './home.css'
 
 export default function About() {
@@ -8,32 +9,33 @@ export default function About() {
 
   return (
     <section className="section intro" id="about">
-      <div className="intro__top">
-        <div className="intro__copy">
-          <SectionHeading eyebrow="About the chapter" title="Engineers who build, test and race" />
-          <Reveal as="p" className="intro__lead">
-            {about.saeindia}
-          </Reveal>
-          <Reveal as="p" className="intro__text" delay={0.08}>
-            {intro}
-          </Reveal>
-          {more && (
-            <Reveal as="p" className="intro__text" delay={0.12}>
-              {more}
-            </Reveal>
-          )}
-        </div>
-
-        <Reveal className="intro__photo" delay={0.1}>
-          <img
-            src="/images/team-amritapuri.jpg"
-            alt="SAE Amritapuri formula team with their car outside the Amritapuri campus"
-            loading="lazy"
-            style={{ width: '100%', height: 'auto', display: 'block', border: '1px solid #e2e8f0' }}
-          />
-          <figcaption>Formula team with their SAE SUPRA car, Amritapuri campus</figcaption>
-        </Reveal>
-      </div>
+      <DriftStory
+        lead
+        panels={[
+          {
+            header: <SectionHeading eyebrow="About the chapter" title="Engineers who build, test and race" />,
+            paragraphs: [about.saeindia],
+            photos: [
+              {
+                src: '/images/team-amritapuri.jpg',
+                alt: 'SAE Amritapuri formula team with their SAE SUPRA car outside the Amritapuri campus',
+              },
+            ],
+          },
+          {
+            paragraphs: [intro, more].filter(Boolean),
+            photos: [{ src: '/images/cars/formula-hybrid-2019.jpg', alt: 'The 2019 Formula Hybrid car' }],
+          },
+          {
+            photos: [
+              // One vehicle from each club: Vortex (formula), Cross Crew (BAJA), Asphalt Racing (kart).
+              { src: '/images/cars/supra-2017.jpg', alt: 'Vortex Motorsports formula car, 2017' },
+              { src: wix('fde18f_a446030c061d4dff8b2c95ee1c9e2dbe.jpg', 1280, 800), alt: 'Cross Crew BAJA vehicle Airavat, 2014' },
+              { src: wix('fde18f_cef06ea86df3465b8ca7281e4d34eb24.jpg', 1280, 800), alt: 'Asphalt Racing kart Snipe, 2014' },
+            ],
+          },
+        ]}
+      />
 
       <div className="intro__lists">
         <Reveal className="intro__list" delay={0.05}>

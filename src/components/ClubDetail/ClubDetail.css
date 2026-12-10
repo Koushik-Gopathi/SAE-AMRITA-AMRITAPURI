@@ -3,7 +3,7 @@
   min-height: 100vh;
   background: var(--bg);
   color: var(--fg);
-  overflow-x: hidden;
+  overflow-x: clip;
   padding-top: clamp(106px, 12vw, 138px);
   padding-bottom: 48px;
   transition: background-color 0.28s ease, color 0.28s ease;

@@ -106,7 +106,6 @@ export default function CrossCrew() {
   const pageRef = useRef(null)
   const terrainIntensityRef = useRef(0)
   const scrollVelocityRef = useRef(0)
-  const [activeChapter, setActiveChapter] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
@@ -143,34 +142,6 @@ export default function CrossCrew() {
     gsap.ticker.lagSmoothing(0)
 
     const ctx = gsap.context(() => {
-      // 1. Top chapter scrubber progress
-      gsap.to('.crosscrew-scrubber__fill', {
-        scaleX: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: 0.25,
-        },
-      })
-
-      // 2. Subtle continuous video zoom parallax across scroll (no rectangular frame cutout)
-      gsap.fromTo(
-        '.crosscrew-video',
-        { scale: 1.09 },
-        {
-          scale: 1.0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: true,
-          },
-        }
-      )
-
       // 3. Reference Video Effect: Dot-matrix & ground datum fade across Overview -> Engineering
       gsap.fromTo(
         ['.crosscrew-dotmatrix', '.crosscrew-datum'],
@@ -246,27 +217,12 @@ export default function CrossCrew() {
         },
       })
 
-      // 5. Active chapter tracking & progressive section/card entrances
+      // 5. Progressive section/card entrances
       const sectionIds = ['overview', 'what-we-do', 'heritage', 'updates']
-      ScrollTrigger.create({
-        trigger: '.club-hero',
-        start: 'top 50%',
-        end: 'bottom 30%',
-        onEnter: () => setActiveChapter(0),
-        onEnterBack: () => setActiveChapter(0),
-      })
 
-      sectionIds.forEach((id, idx) => {
+      sectionIds.forEach((id) => {
         const el = document.getElementById(id)
         if (!el) return
-
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 48%',
-          end: 'bottom 48%',
-          onEnter: () => setActiveChapter(idx + 1),
-          onEnterBack: () => setActiveChapter(idx + 1),
-        })
 
         gsap.fromTo(
           el,
@@ -334,7 +290,6 @@ export default function CrossCrew() {
   return (
     <main className="club-detail crosscrew-page" ref={pageRef}>
       <CrossCrewBackdrop
-        activeChapter={activeChapter}
         terrainIntensityRef={terrainIntensityRef}
         scrollVelocityRef={scrollVelocityRef}
         reducedMotion={reducedMotion}

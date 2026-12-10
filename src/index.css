@@ -120,3 +120,136 @@ html {
     transition: none;
   }
 }
+
+
+/* =========================================================================
+   Page transitions
+   ========================================================================= */
+
+/* Each page fades in when it mounts, and fades out before the next one swaps in
+   (RouterContext). Opacity only: a transform here would break the pages'
+   position: fixed backgrounds. */
+.route-view {
+  animation: route-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.route-view--leaving {
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+@keyframes route-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Thin red bar that sweeps across the top on every page change */
+.route-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 1000;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red-glow);
+  transform-origin: left;
+  pointer-events: none;
+  animation: route-bar 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes route-bar {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* =========================================================================
+   Small details
+   ========================================================================= */
+
+::selection {
+  background: var(--red);
+  color: #ffffff;
+}
+
+/* Keyboard focus: one consistent red ring */
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+/* Slim scrollbar in the site colours */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border: 3px solid var(--bg);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--red);
+}
+
+/* Cursor spotlight on cards (position set by utils/spotlight.js).
+   !important because some pages set the card background with the shorthand. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.season, .club-tile, .club-list__item, .club-item-card, .vortex-legacy__year, .club-contact a, .timeline__card, .triumph, .project):hover {
+    background-image: radial-gradient(
+      320px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(217, 0, 0, 0.1),
+      transparent 70%
+    ) !important;
+  }
+}
+
+/* Buttons and clickable cards give a little under the press */
+:is(.btn, .club-back-btn, .home__model-btn, .club-section-nav__pill, .season__open, .theme-fab):active {
+  transform: scale(0.97);
+}
+
+/* Text links grow a red underline from the left */
+:is(.site-footer a, .club-breadcrumb a) {
+  background-image: linear-gradient(var(--red), var(--red));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s;
+}
+
+:is(.site-footer a, .club-breadcrumb a):hover {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-view,
+  .route-bar {
+    animation: none;
+  }
+
+  .route-view--leaving {
+    transition: none;
+  }
+}

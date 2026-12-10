@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion'
 import { useRouter } from '../../context/RouterContext.jsx'
 import { isModifiedClick } from '../../utils/navigation.js'
@@ -12,6 +12,12 @@ const NAV_LINKS = [
   { id: 'contact', label: 'Reach Us', to: '/#contact' },
 ]
 
+// How close to the top of the window (px) the cursor has to be to bring the bar back.
+const REVEAL_ZONE = 90
+// Below this scroll position the bar always shows.
+const TOP_ZONE = 80
+const EASE = [0.22, 1, 0.36, 1]
+
 export default function Nav({ ready }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
@@ -19,7 +25,59 @@ export default function Nav({ ready }) {
   const { scrollY, scrollYProgress } = useScroll()
   const { pathname, navigate } = useRouter()
 
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 40))
+  // The bar hides once you scroll down, and comes back when you're at the top of
+  // the page or move the cursor to the top of the window. Touch screens have no
+  // cursor, so there it comes back when you scroll up instead.
+  const [isTouch] = useState(() => !window.matchMedia('(hover: hover) and (pointer: fine)').matches)
+  const [atTop, setAtTop] = useState(true)
+  const [cursorNear, setCursorNear] = useState(false)
+  const [overNav, setOverNav] = useState(false)
+  const [focusInside, setFocusInside] = useState(false)
+  const [scrollingUp, setScrollingUp] = useState(false)
+  const lastY = useRef(0)
+  const shownOnce = useRef(false)
+
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    setScrolled(y > 40)
+    setAtTop(y <= TOP_ZONE)
+    const dy = y - lastY.current
+    if (Math.abs(dy) > 6) {
+      setScrollingUp(dy < 0)
+      lastY.current = y
+    }
+  })
+
+  useEffect(() => {
+    if (isTouch) return
+    const onMove = (e) => setCursorNear(e.clientY <= REVEAL_ZONE)
+    const onLeave = () => setCursorNear(false)
+    window.addEventListener('mousemove', onMove, { passive: true })
+    document.documentElement.addEventListener('mouseleave', onLeave)
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      document.documentElement.removeEventListener('mouseleave', onLeave)
+    }
+  }, [isTouch])
+
+  const hidden = ready && !(atTop || cursorNear || overNav || open || focusInside || (isTouch && scrollingUp))
+
+  // Lets other fixed bars (e.g. the Cross Crew chapter bar) move up while the nav is hidden.
+  useEffect(() => {
+    document.documentElement.classList.toggle('nav-hidden', hidden)
+  }, [hidden])
+
+  useEffect(() => () => document.documentElement.classList.remove('nav-hidden'), [])
+
+  let animate = { y: -30, opacity: 0 }
+  let transition = { duration: 0.8, ease: EASE, delay: 0.5 }
+  if (ready) {
+    animate = { y: hidden ? '-110%' : 0, opacity: 1 }
+    // first appearance keeps the slow intro; after that hide/show is quick
+    if (shownOnce.current) transition = { duration: 0.35, ease: EASE }
+  }
+  useEffect(() => {
+    if (ready) shownOnce.current = true
+  }, [ready])
 
   useEffect(() => {
     if (pathname !== '/') return
@@ -54,8 +112,14 @@ export default function Nav({ ready }) {
     <motion.header
       className={`nav ${scrolled ? 'nav--scrolled' : ''}`}
       initial={{ y: -30, opacity: 0 }}
-      animate={ready ? { y: 0, opacity: 1 } : { y: -30, opacity: 0 }}
-      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
+      animate={animate}
+      transition={transition}
+      onMouseEnter={() => setOverNav(true)}
+      onMouseLeave={() => setOverNav(false)}
+      onFocus={() => setFocusInside(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocusInside(false)
+      }}
     >
       <a href="/" className="nav__brand" onClick={(e) => handleNavClick(e, '/')} aria-label="SAE Amritapuri home">
         <span className="nav__logo-chip">
