@@ -156,7 +156,7 @@ function SectionContent({ clubName, section }) {
   return <SectionPlaceholder clubName={clubName} section={section} />
 }
 
-export default function ClubDetailLayout({ club, sections }) {
+export default function ClubDetailLayout({ club, sections, hideBottom = false }) {
   const { navigate } = useRouter()
 
   const handleBackToClubs = (event) => {
@@ -174,7 +174,7 @@ export default function ClubDetailLayout({ club, sections }) {
   }
 
   return (
-    <main className="club-detail">
+    <main className={`club-detail ${hideBottom ? 'club-detail--flush' : ''}`}>
       <div className="club-detail__grid-bg" aria-hidden="true" />
       <div className="club-detail__glow" aria-hidden="true" />
 
@@ -245,13 +245,17 @@ export default function ClubDetailLayout({ club, sections }) {
           ))}
         </div>
 
-        <div className="club-detail__bottom-nav">
-          <a href="/#clubs" className="club-back-btn" onClick={handleBackToClubs}>
-            <span aria-hidden="true">←</span> Back to Clubs
-          </a>
-        </div>
+        {!hideBottom && (
+          <>
+            <div className="club-detail__bottom-nav">
+              <a href="/#clubs" className="club-back-btn" onClick={handleBackToClubs}>
+                <span aria-hidden="true">←</span> Back to Clubs
+              </a>
+            </div>
 
-        <SiteFooter />
+            <SiteFooter />
+          </>
+        )}
       </div>
     </main>
   )

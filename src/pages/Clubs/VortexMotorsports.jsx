@@ -1,4 +1,5 @@
 import ClubDetailLayout from '../../components/ClubDetail/ClubDetailLayout.jsx'
+import VortexSpiral from '../../components/VortexSpiral/VortexSpiral.jsx'
 import { getClubById } from '../../data/clubs.js'
 
 const club = getClubById('vortex-motorsports')
@@ -209,17 +210,9 @@ const SECTIONS = [
   },
   {
     id: 'gallery',
-    type: 'gallery',
     eyebrow: 'Media',
     title: 'Cars through the years',
-    content: [
-      { src: '/images/cars/supra-2011.jpg', caption: 'SAE SUPRA 2011' },
-      { src: '/images/cars/supra-2012.jpg', caption: 'SAE SUPRA 2012' },
-      { src: '/images/cars/supra-2015.jpg', caption: 'SAE SUPRA 2015' },
-      { src: '/images/cars/supra-2016.jpg', caption: 'SAE SUPRA 2016' },
-      { src: '/images/cars/supra-2017.jpg', caption: 'SAE SUPRA 2017' },
-      { src: '/images/cars/formula-hybrid-2019.jpg', caption: 'Formula Hybrid 2019' },
-    ],
+    render: () => <VortexSpiral />,
   },
   {
     id: 'contact',
