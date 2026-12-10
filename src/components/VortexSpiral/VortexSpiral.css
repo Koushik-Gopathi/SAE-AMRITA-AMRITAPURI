@@ -5,38 +5,29 @@
   --spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --gut: clamp(16px, 3vw, 40px);
   --brand: clamp(44px, 6.6vw, 96px);
+  --vx-bg: var(--bg);
+  --vx-fg: var(--fg);
+  --vx-soft: var(--fg-secondary);
+  --vx-mute: var(--muted);
+  --vx-line: var(--border);
+  --vx-glass: rgba(26, 26, 29, 0.72);
+  --vx-glass-h: rgba(39, 39, 44, 0.92);
+  --vx-shadow: var(--shadow-card);
 
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
   overflow: clip;
   height: calc(100svh + (var(--n) - 1) * 105svh);
-  font-family: 'Anybody', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
-.vx[data-theme='dark'] {
-  --vx-bg: #0d0809;
-  --vx-fg: #f5f3f2;
-  --vx-soft: rgba(245, 243, 242, 0.74);
-  --vx-mute: rgba(245, 243, 242, 0.5);
-  --vx-line: rgba(255, 255, 255, 0.12);
-  --vx-glass: rgba(34, 28, 29, 0.5);
-  --vx-glass-h: rgba(42, 34, 35, 0.82);
-  --vx-shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.8);
-}
-
 .vx[data-theme='light'] {
-  --vx-bg: #f5f3f2;
-  --vx-fg: #151112;
-  --vx-soft: rgba(21, 17, 18, 0.74);
-  --vx-mute: rgba(21, 17, 18, 0.52);
-  --vx-line: rgba(21, 17, 18, 0.12);
-  --vx-glass: rgba(255, 255, 255, 0.5);
-  --vx-glass-h: rgba(255, 255, 255, 0.82);
-  --vx-shadow: 0 18px 50px -18px rgba(40, 18, 20, 0.35);
+  --vx-glass: rgba(255, 255, 255, 0.78);
+  --vx-glass-h: rgba(255, 255, 255, 0.96);
 }
 
 .vx,
@@ -66,7 +57,7 @@
   height: 100svh;
   min-height: 560px;
   overflow: clip;
-  background: var(--vx-bg);
+  background: transparent;
   color: var(--vx-fg);
 }
 
@@ -225,140 +216,6 @@
 .vx[data-theme='light'] .vx__moon {
   transform: rotate(-70deg) scale(0.5);
   opacity: 0;
-}
-
-/* Contact pop-up anchored under top-right nav */
-.vx__contact-wrap {
-  position: relative;
-}
-
-.vx__contact-pop {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  width: min(320px, calc(100vw - 32px));
-  padding: 18px;
-  border: 1px solid var(--vx-line);
-  border-radius: 20px;
-  background: var(--vx-glass-h);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  box-shadow: var(--vx-shadow);
-  transform-origin: calc(100% - 40px) 0;
-  opacity: 0;
-  transform: translateY(-4px) scale(0.94);
-  pointer-events: none;
-  transition: opacity 0.18s var(--ease), transform 0.22s var(--ease);
-}
-
-.vx__contact-pop.is-open {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-.vx__contact-pop > * {
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.2s var(--ease), transform 0.3s var(--ease);
-}
-
-.vx__contact-pop.is-open > * {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.vx__contact-pop.is-open > :nth-child(2) {
-  transition-delay: 0.04s;
-}
-
-.vx__contact-pop.is-open > :nth-child(4) {
-  transition-delay: 0.08s;
-}
-
-.vx__contact-copy {
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--vx-soft);
-  margin-bottom: 14px;
-}
-
-.vx__email-btn {
-  width: 100%;
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--vx-line);
-  border-radius: 999px;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 560;
-  transition: background-color 0.2s var(--ease);
-}
-
-.vx__email-btn:hover {
-  background: var(--vx-glass);
-}
-
-.vx__email-btn span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vx__email-icons {
-  position: relative;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.vx__email-icons svg {
-  position: absolute;
-  inset: 0;
-  width: 20px;
-  height: 20px;
-  transition: opacity 0.15s var(--ease);
-}
-
-.vx__check {
-  opacity: 0;
-  stroke-dasharray: 18;
-  stroke-dashoffset: 18;
-}
-
-.vx__email-btn.is-copied .vx__copy-ico {
-  opacity: 0;
-}
-
-.vx__email-btn.is-copied .vx__check {
-  opacity: 1;
-  stroke-dashoffset: 0;
-  transition: opacity 0.15s var(--ease), stroke-dashoffset 0.35s var(--ease) 0.05s;
-}
-
-.vx__sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-.vx__contact-links {
-  display: flex;
-  gap: 16px;
-  margin-top: 14px;
-  font-size: 13px;
-  color: var(--vx-mute);
-}
-
-.vx__contact-links a:hover {
-  color: var(--vx-fg);
 }
 
 /* ---------- 3. CAPTION BLOCK (bottom left) ---------- */

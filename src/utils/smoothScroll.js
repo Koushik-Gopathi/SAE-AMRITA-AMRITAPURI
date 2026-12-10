@@ -38,5 +38,5 @@ export function scrollToY(top, { immediate = false } = {}) {
     lenis.scrollTo(top, { immediate, duration: 0.7 })
     return
   }
-  window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' })
+  window.scrollTo({ top, behavior: immediate ? 'instant' : 'smooth' })
 }
