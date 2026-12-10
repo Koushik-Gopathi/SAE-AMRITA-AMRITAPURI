@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import ClubMedia from '../ClubMedia/ClubMedia.jsx'
+import DriftStory from '../Drift/DriftStory.jsx'
 import SiteFooter from '../SiteFooter.jsx'
 import { useRouter } from '../../context/RouterContext.jsx'
 import { isModifiedClick } from '../../utils/navigation.js'
@@ -46,13 +47,21 @@ function SectionContent({ clubName, section }) {
 
   if (type === 'richText') {
     const paragraphs = Array.isArray(content.paragraphs) ? content.paragraphs : [content]
-    return (
+    const text = (
       <div className="club-richtext">
-        {paragraphs.map((text, idx) => (
-          <p key={idx}>{text}</p>
+        {paragraphs.map((p, idx) => (
+          <p key={idx}>{p}</p>
         ))}
       </div>
     )
+    // Story sections with photos: text and photos laid out editorially, each drifting on scroll.
+    if (Array.isArray(content.panels) && content.panels.length) {
+      return <DriftStory panels={content.panels} />
+    }
+    if (Array.isArray(content.photos) && content.photos.length) {
+      return <DriftStory panels={[{ paragraphs, photos: content.photos }]} />
+    }
+    return text
   }
 
   if (type === 'list') {

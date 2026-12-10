@@ -11,8 +11,13 @@ import {
 import * as THREE from 'three'
 import { HERO_MODELS } from './models.js'
 
-// Load every hero model up front so switching between them is instant.
-HERO_MODELS.forEach((m) => useGLTF.preload(m.url))
+// The first model loads straight away; the others download quietly a few seconds
+// later, so they don't compete with the first page load but switching is still instant.
+useGLTF.preload(HERO_MODELS[0].url)
+if (typeof window !== 'undefined') {
+  const later = () => HERO_MODELS.slice(1).forEach((m) => useGLTF.preload(m.url))
+  window.setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(later) : later()), 3000)
+}
 import { buildDriver, DRIVER_NAME } from './driver.js'
 import { buildLettering, LETTERING_NAME } from './lettering.js'
 
@@ -45,7 +50,6 @@ function HeroModel({ config }) {
     paints.current = {}
     scene.traverse((o) => {
       if (!o.isMesh) return
-      o.castShadow = true
       const mats = Array.isArray(o.material) ? o.material : [o.material]
       mats.forEach((m, i) => {
         const slot = slotByName[m.name]
@@ -117,18 +121,34 @@ function HeroModel({ config }) {
         </group>
       </group>
       </group>
-      <ContactShadows position={[0, -size.y / 2 + 0.02, 0]} opacity={0.45} scale={9} blur={2.4} far={2} />
+      {/* Baked over the first second (while the model grows in), then left as is: re-rendering
+          the shadow every frame cost a whole extra render pass. */}
+      <ContactShadows frames={60} position={[0, -size.y / 2 + 0.02, 0]} opacity={0.45} scale={9} blur={2.4} far={2} />
     </>
   )
 }
 
 export default function Car3D({ model = HERO_MODELS[0] }) {
+  // Only render while the hero is on screen; scrolling the rest of the page then
+  // doesn't share the GPU with a 3D scene nobody can see.
+  const wrapRef = useRef(null)
+  const [onScreen, setOnScreen] = useState(true)
+
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '80px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
   return (
+    <div ref={wrapRef} style={{ width: '100%', height: '100%' }}>
     <Canvas
-      shadows
-      dpr={[1, 2]}
+      frameloop={onScreen ? 'always' : 'never'}
+      dpr={[1, 1.5]}
       camera={{ position: [6.5, 2.6, 7.5], fov: 30 }}
-      gl={{ alpha: true, antialias: true }}
+      gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
     >
       <Suspense fallback={null}>
         <Environment resolution={256}>
@@ -136,7 +156,7 @@ export default function Car3D({ model = HERO_MODELS[0] }) {
           <Lightformer form="rect" intensity={1.5} position={[5, 2, 5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
           <Lightformer form="rect" intensity={1.5} position={[-5, 2, -5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
         </Environment>
-        <directionalLight position={[5, 6, 3]} intensity={1.3} castShadow />
+        <directionalLight position={[5, 6, 3]} intensity={1.3} />
       </Suspense>
       <Suspense fallback={null}>
         <HeroModel key={model.id} config={model} />
@@ -151,5 +171,6 @@ export default function Car3D({ model = HERO_MODELS[0] }) {
         maxPolarAngle={Math.PI / 2.05}
       />
     </Canvas>
+    </div>
   )
 }

@@ -3,9 +3,9 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } fr
 import TopDownCar from './TopDownCar.jsx'
 import './Loader.css'
 
-const DRIVE_SECONDS = 3.6
-const HOLD_MS = 350
-const CLOSE = { duration: 0.9, ease: [0.76, 0, 0.24, 1] }
+const DRIVE_SECONDS = 2.6
+const HOLD_MS = 150
+const CLOSE = { duration: 0.7, ease: [0.76, 0, 0.24, 1] }
 
 // The stage is drawn in a 1000 x 600 box that scales to fit the screen.
 const CX = 500

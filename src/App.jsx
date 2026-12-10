@@ -60,7 +60,7 @@ function NotFoundPage() {
 }
 
 function AppContent({ ready }) {
-  const { pathname } = useRouter()
+  const { pathname, leaving, navCount } = useRouter()
 
   useEffect(() => {
     document.title = ROUTE_TITLES[pathname] || 'SAE Amritapuri'
@@ -81,15 +81,40 @@ function AppContent({ ready }) {
 
   return (
     <>
+      {/* thin red bar across the top that sweeps once per page change */}
+      {navCount > 0 && <div key={navCount} className="route-bar" aria-hidden="true" />}
       <Nav ready={ready} />
-      {page}
+      {/* keyed by page, so each new page mounts fresh and fades in (see .route-view in index.css) */}
+      <div key={pathname} className={`route-view${leaving ? ' route-view--leaving' : ''}`}>
+        {page}
+      </div>
       <ThemeToggle ready={ready} />
     </>
   )
 }
 
+// The intro animation plays once per visit (browser tab session). Moving between
+// pages, refreshing or opening a club link again in the same tab skips it.
+const INTRO_KEY = 'sae-intro-seen'
+
+function shouldPlayIntro() {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) !== '1'
+  } catch {
+    return true
+  }
+}
+
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem(INTRO_KEY, '1')
+  } catch {
+    // storage blocked: the intro simply plays again next time
+  }
+}
+
 export default function App() {
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(shouldPlayIntro)
 
   // No scrolling the page underneath while the loader is playing.
   useEffect(() => {
@@ -101,7 +126,15 @@ export default function App() {
       <RouterProvider>
         <AppContent ready={!loading} />
         <AnimatePresence>
-          {loading && <Loader key="loader" onDone={() => setLoading(false)} />}
+          {loading && (
+            <Loader
+              key="loader"
+              onDone={() => {
+                markIntroSeen()
+                setLoading(false)
+              }}
+            />
+          )}
         </AnimatePresence>
       </RouterProvider>
     </ThemeProvider>
