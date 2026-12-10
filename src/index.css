@@ -39,6 +39,9 @@
   /* Archivo's heavy grotesque echoes the SAE logo lettering; Inter keeps body text easy to read */
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Archivo', 'Inter', system-ui, sans-serif;
+  --font-racing: 'Exo 2', 'Saira', sans-serif;
+  --font-f1: 'Saira', 'Exo 2', sans-serif;
+  --font-tech: 'Exo 2', 'Inter', sans-serif;
 }
 
 [data-theme='light'] {

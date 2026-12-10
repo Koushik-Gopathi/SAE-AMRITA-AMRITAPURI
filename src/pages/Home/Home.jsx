@@ -1,12 +1,13 @@
 
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
-import { HERO_MODELS, nextHeroModel } from '../../components/Car3D/models.js'
+import { chooseHeroModel } from '../../components/Car3D/models.js'
+import Car3D from '../../components/Car3D/Car3D.jsx'
 import { setLenis } from '../../utils/smoothScroll.js'
 import StatsStrip from '../../sections/StatsStrip.jsx'
 import About from '../../sections/About.jsx'
@@ -20,27 +21,64 @@ import './Home.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const Car3D = lazy(() => import('../../components/Car3D/Car3D.jsx'))
-
-// Hero model takes turns on each page load (F1 → bike → rocket → …).
-// `?model=f1|bike|rocket` forces one (handy for testing).
-// Chosen once per page load, so going to a club page and back keeps the same model.
-let modelThisLoad = null
-function chooseHeroModel() {
-  if (!modelThisLoad) {
-    const forced = new URLSearchParams(window.location.search).get('model')
-    modelThisLoad = HERO_MODELS.find((m) => m.id === forced) || nextHeroModel()
-  }
-  return modelThisLoad
-}
-
 const TITLE = ['SAE', 'AMRITAPURI']
+const SUBTITLE =
+  'Engineering the future of mobility — designed, built and raced by students of Amrita Vishwa Vidyapeetham since 2009.'
 const EASE = [0.22, 1, 0.36, 1]
 
-export default function Home({ ready }) {
+function TypedSubtitle({ active, text }) {
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (!active) return
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(text.length)
+      return
+    }
+
+    let rafId = 0
+    let startTime = 0
+    const charsPerSec = 84
+    const delayTimer = setTimeout(() => {
+      const tick = (now) => {
+        if (!startTime) startTime = now
+        const nextCount = Math.min(text.length, Math.floor(((now - startTime) / 1000) * charsPerSec) + 1)
+        setCount(nextCount)
+        if (nextCount < text.length) {
+          rafId = requestAnimationFrame(tick)
+        }
+      }
+      rafId = requestAnimationFrame(tick)
+    }, 160)
+
+    return () => {
+      clearTimeout(delayTimer)
+      cancelAnimationFrame(rafId)
+    }
+  }, [active, text])
+
+  const done = count >= text.length
+
+  return (
+    <p className="hero__subtitle" aria-label={text}>
+      <span className="hero__subtitle-ghost" aria-hidden="true">
+        {text}
+      </span>
+      <span className="hero__subtitle-typed" aria-hidden="true">
+        {text.slice(0, count)}
+        {active && (
+          <span className={`hero__typing-cursor ${done ? 'hero__typing-cursor--done' : ''}`} />
+        )}
+      </span>
+    </p>
+  )
+}
+
+export default function Home({ ready, revealed = ready }) {
   const pageRef = useRef(null)
   const [heroModel] = useState(chooseHeroModel)
-  const state = ready ? 'shown' : 'hidden'
+  const state = revealed ? 'shown' : 'hidden'
 
   useEffect(() => {
     if (!ready || !pageRef.current) return
@@ -169,22 +207,22 @@ export default function Home({ ready }) {
         <div className="home__grid" aria-hidden />
         <div className="home__glow" aria-hidden />
 
-        <motion.div
-          className="home__model"
-          initial="hidden"
-          animate={state}
-          variants={{
-            hidden: { opacity: 0, x: 60 },
-            shown: { opacity: 1, x: 0 }
-          }}
-          transition={{ duration: 1, ease: EASE, delay: 0.6 }}
-        >
-          <Suspense fallback={null}>
-            {ready && <Car3D model={heroModel} />}
-          </Suspense>
+        <div className="home__model" style={{ pointerEvents: ready ? 'auto' : 'none' }}>
+          <div style={{ width: '100%', height: '100%', opacity: ready ? 1 : 0 }}>
+            <Suspense fallback={null}>
+              <Car3D model={heroModel} active={ready} />
+            </Suspense>
+          </div>
 
-          <span className="home__model-hint">{heroModel.hint}</span>
-        </motion.div>
+          <motion.span
+            className="home__model-hint"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: ready ? 1 : 0 }}
+            transition={{ duration: 0.5, ease: EASE, delay: 0.1 }}
+          >
+            {heroModel.hint}
+          </motion.span>
+        </div>
 
         <main className="hero">
           <motion.p
@@ -203,28 +241,42 @@ export default function Home({ ready }) {
 
           <h1 className="hero__title" aria-label={TITLE.join(' ')}>
             {TITLE.map((word, w) => (
-              <span key={word} className="hero__word" aria-hidden>
+              <span
+                key={word}
+                className={w === 0 ? 'hero__word hero__word--sae' : 'hero__word'}
+                aria-hidden
+              >
                 {word.split('').map((char, c) => (
                   <span key={c} className="hero__char-mask">
                     <motion.span
                       className={
-                        w === 1
-                          ? 'hero__char hero__char--outline'
-                          : 'hero__char'
+                        w === 0
+                          ? 'hero__char hero__char--sae'
+                          : 'hero__char hero__char--outline'
                       }
                       initial="hidden"
                       animate={state}
                       variants={{
-                        hidden: { y: '110%' },
+                        hidden: { y: '115%' },
                         shown: { y: '0%' }
                       }}
                       transition={{
-                        duration: 0.9,
+                        duration: 0.8,
                         ease: EASE,
-                        delay: 0.2 + (w * 3 + c) * 0.05
+                        delay: 0.12 + (w * 3 + c) * 0.045
                       }}
                     >
-                      {char}
+                      {w === 0 ? (
+                        <span
+                          className="hero__char-sae-inner"
+                          data-char={char}
+                          style={{ '--char-i': c }}
+                        >
+                          {char}
+                        </span>
+                      ) : (
+                        char
+                      )}
                     </motion.span>
                   </span>
                 ))}
@@ -232,19 +284,7 @@ export default function Home({ ready }) {
             ))}
           </h1>
 
-          <motion.p
-            className="hero__subtitle"
-            initial="hidden"
-            animate={state}
-            variants={{
-              hidden: { opacity: 0, y: 20 },
-              shown: { opacity: 1, y: 0 }
-            }}
-            transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
-          >
-            Engineering the future of mobility — designed, built and raced by
-            students of Amrita Vishwa Vidyapeetham since 2009.
-          </motion.p>
+          <TypedSubtitle active={revealed} text={SUBTITLE} />
 
           {/* <motion.div
             className="hero__actions"
