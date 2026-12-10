@@ -1,14 +1,9 @@
+import { useGLTF } from '@react-three/drei'
+
 /**
- * 3D models for the home hero. They take turns in this order on each page load:
- * F1 car → bike → rocket → F1 car → …
- * Add a model here (file in /public/models) to put it into the rotation.
+ * 3D model for the loader and home hero (F1 race car).
  *
- * size     length of the model's longest side (or `fitAxis`) in scene units
- * click    what a click does: 'livery' (rev + repaint), 'wheelie', 'launch'
- *
- * Credits (see public/models/CREDITS.md):
- *   sport-bike.glb  "Red Sport Bike Motorcycle", Mint.gg, CC0
- *   launch-rocket.glb  "Rocket With Side Boosters", Mint.gg, CC0
+ * size  length of the model's longest side in scene units
  */
 export const HERO_MODELS = [
   {
@@ -34,38 +29,20 @@ export const HERO_MODELS = [
       { primary: '#172033', secondary: '#d90000', accent: '#f5f5f5' },
     ],
   },
-  {
-    id: 'bike',
-    url: '/models/sport-bike.glb',
-    size: 4.6,
-    click: 'wheelie',
-    hint: 'Drag to rotate · Click to pull a wheelie',
-  },
-  {
-    id: 'rocket',
-    url: '/models/launch-rocket.glb',
-    size: 4.4,
-    fitAxis: 'y',
-    click: 'launch',
-    hint: 'Drag to rotate · Click to launch',
-    // "SAE" painted on the white upper stage (model units: that stage is a
-    // cylinder of radius ~0.121 between y 0.45 and 0.75), on both sides.
-    lettering: { text: 'SAE', color: '#d90000', y: 0.6, radius: 0.1245, height: 0.12, arc: 1.9, sides: 2 },
-  },
 ]
 
-const TURN_KEY = 'sae-hero-model'
-
-// Next model in the loop. The position is remembered in the visitor's browser;
-// the first visit (or a browser that blocks storage) starts with the F1 car.
 export function nextHeroModel() {
-  let index = 0
-  try {
-    const last = HERO_MODELS.findIndex((m) => m.id === localStorage.getItem(TURN_KEY))
-    index = last === -1 ? 0 : (last + 1) % HERO_MODELS.length
-    localStorage.setItem(TURN_KEY, HERO_MODELS[index].id)
-  } catch {
-    index = 0
+  return HERO_MODELS[0]
+}
+
+// Chosen once per page load so the loader and home hero share the exact same 3D car.
+let modelThisLoad = null
+export function chooseHeroModel() {
+  if (!modelThisLoad) {
+    modelThisLoad = HERO_MODELS[0]
+    if (modelThisLoad?.url) {
+      useGLTF.preload(modelThisLoad.url)
+    }
   }
-  return HERO_MODELS[index]
+  return modelThisLoad
 }

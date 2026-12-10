@@ -59,7 +59,7 @@ function NotFoundPage() {
   )
 }
 
-function AppContent({ ready }) {
+function AppContent({ ready, revealed }) {
   const { pathname } = useRouter()
 
   useEffect(() => {
@@ -68,7 +68,7 @@ function AppContent({ ready }) {
 
   let page = null
   if (pathname === '/') {
-    page = <Home ready={ready} />
+    page = <Home ready={ready} revealed={revealed} />
   } else if (pathname === '/clubs/vortex-motorsports') {
     page = <VortexMotorsports />
   } else if (pathname === '/clubs/asphalt-racing') {
@@ -81,7 +81,7 @@ function AppContent({ ready }) {
 
   return (
     <>
-      <Nav ready={ready} />
+      <Nav ready={revealed} />
       {page}
       <ThemeToggle ready={ready} />
     </>
@@ -90,6 +90,7 @@ function AppContent({ ready }) {
 
 export default function App() {
   const [loading, setLoading] = useState(true)
+  const [revealed, setRevealed] = useState(false)
 
   // No scrolling the page underneath while the loader is playing.
   useEffect(() => {
@@ -99,9 +100,18 @@ export default function App() {
   return (
     <ThemeProvider>
       <RouterProvider>
-        <AppContent ready={!loading} />
+        <AppContent ready={!loading} revealed={revealed} />
         <AnimatePresence>
-          {loading && <Loader key="loader" onDone={() => setLoading(false)} />}
+          {loading && (
+            <Loader
+              key="loader"
+              onReveal={() => setRevealed(true)}
+              onDone={() => {
+                setRevealed(true)
+                setLoading(false)
+              }}
+            />
+          )}
         </AnimatePresence>
       </RouterProvider>
     </ThemeProvider>

@@ -1,28 +1,34 @@
 
 /* ---------- LOADER ---------- */
 .loader {
-  --loader-text: var(--font-body);
-  --loader-display: var(--font-display);
+  --loader-text: var(--font-f1);
+  --loader-display: var(--font-racing);
 
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--loader-bg);
   color: var(--fg);
   pointer-events: none;
 }
 
-.loader__stage {
+.loader__backdrop {
   position: absolute;
   inset: 0;
+  background: var(--loader-bg);
+}
+
+.loader__stage {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
 .loader__canvas-wrap {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 2;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -65,16 +71,21 @@
 .loader__badge-sae {
   font-family: var(--loader-display);
   font-weight: 900;
-  font-size: 92px;
-  letter-spacing: 6px;
+  font-style: italic;
+  font-size: 96px;
+  letter-spacing: 8px;
   fill: var(--fg);
+  stroke: var(--red);
+  stroke-width: 3px;
+  paint-order: stroke fill;
   filter: drop-shadow(0 0 18px var(--red-glow));
 }
 
 .loader__badge-sub {
   font-family: var(--loader-text);
-  font-weight: 900;
-  font-size: 16px;
-  letter-spacing: 7px;
+  font-weight: 800;
+  font-style: italic;
+  font-size: 18px;
+  letter-spacing: 9px;
   fill: var(--red);
 }
