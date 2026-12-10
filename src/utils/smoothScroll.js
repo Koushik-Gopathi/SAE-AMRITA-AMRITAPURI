@@ -32,3 +32,11 @@ export function scrollToTop({ smooth = true } = {}) {
   }
   window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
 }
+
+export function scrollToY(top, { immediate = false } = {}) {
+  if (lenis) {
+    lenis.scrollTo(top, { immediate, duration: 0.7 })
+    return
+  }
+  window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' })
+}
