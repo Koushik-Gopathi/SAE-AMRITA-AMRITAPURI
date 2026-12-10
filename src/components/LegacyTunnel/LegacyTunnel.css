@@ -1,0 +1,190 @@
+/* ---------- Legacy photo tunnel ---------- */
+
+/* Tall scroll track; the stage inside pins to the screen while it is scrolled through.
+   Full screen width even though the section around it is centred and padded. */
+.tunnel {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.tunnel__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  perspective: 1000px;
+  perspective-origin: 50% 50%;
+  background: #08080a;
+  isolation: isolate;
+}
+
+.tunnel__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.tunnel__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.7) brightness(0.3) blur(3px);
+  transform: scale(1.12);
+  will-change: transform;
+}
+
+.tunnel__shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(8, 8, 10, 0.2) 0%, rgba(8, 8, 10, 0.75) 70%, #08080a 100%),
+    linear-gradient(180deg, #08080a 0%, transparent 18%, transparent 82%, #08080a 100%);
+}
+
+/* Big outline year in the middle, following the photo closest to you */
+.tunnel__year {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(5rem, 22vw, 20rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tunnel__year.is-in {
+  animation: tunnel-year 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes tunnel-year {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -46%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+.tunnel__intro {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tunnel__intro span {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  color: var(--red);
+}
+
+/* 3D space the photos travel through */
+.tunnel__space {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+
+.tunnel__item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(200px, 30vw, 420px);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.tunnel__photo {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 6px;
+  background: linear-gradient(150deg, #17171b, #0a0a0c);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+
+.tunnel__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tunnel__ghost {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+}
+
+.tunnel__item--upcoming .tunnel__photo {
+  border: 1px dashed var(--red);
+}
+
+.tunnel__caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 2px solid var(--red);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.tunnel__caption strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.tunnel__caption span {
+  font-weight: 700;
+  color: var(--red);
+}
+
+@media (max-width: 760px) {
+  .tunnel__item {
+    width: 62vw;
+  }
+
+  .tunnel__caption {
+    font-size: 0.66rem;
+  }
+}

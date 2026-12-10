@@ -1,0 +1,366 @@
+/* Pit-lane season timeline: timing readout, sector track and a centred season stage. */
+
+.pitlane {
+  position: relative;
+  --pl-slot-w: min(540px, 46vw, calc((100svh - 400px) * 1.45));
+}
+
+/* Pinned mode: a tall runway; the sticky frame stays on screen while it scrolls past. */
+.pitlane--pinned {
+  height: calc(100svh + (var(--pl-steps) - 1) * 30svh);
+}
+
+.pitlane__sticky {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3vh, 30px);
+}
+
+.pitlane--pinned .pitlane__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  justify-content: center;
+  padding-top: 72px;
+}
+
+/* ---------- Timing readout ---------- */
+.pitlane__readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pitlane__sector b {
+  color: var(--fg);
+  font-weight: 800;
+}
+
+.pitlane__lap {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-secondary);
+}
+
+.pitlane__lap i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 0 var(--red-glow);
+  animation: pitlane-live 2s ease-out infinite;
+}
+
+@keyframes pitlane-live {
+  0% { box-shadow: 0 0 0 0 var(--red-glow); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+
+/* ---------- Track ---------- */
+.pitlane__track {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 22px;
+}
+
+.pitlane__start,
+.pitlane__end {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.pitlane__rail {
+  position: relative;
+  height: 2px;
+  background: var(--border);
+}
+
+.pitlane__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform-origin: left center;
+}
+
+.pitlane__car {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 12px;
+  margin-left: -4px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pitlane__car svg {
+  width: 100%;
+  height: 100%;
+  fill: var(--red);
+  stroke: var(--red);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--red-glow));
+}
+
+.pitlane__marker {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.pitlane__marker::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  transition: background-color 0.3s, transform 0.3s;
+}
+
+.pitlane__marker.is-passed::before {
+  background: var(--red);
+}
+
+.pitlane__marker.is-current::before {
+  transform: scale(1.5);
+  box-shadow: 0 0 0 4px var(--red-glow);
+}
+
+.pitlane__marker:hover::before {
+  transform: scale(1.4);
+}
+
+.pitlane__marker:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.pitlane__marker-year {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.pitlane__marker.is-current .pitlane__marker-year {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* ---------- Stage ---------- */
+.pitlane__stage {
+  position: relative;
+  height: calc(var(--pl-slot-w) / 1.6 + 150px);
+  perspective: 1400px;
+  touch-action: pan-y;
+}
+
+.pitlane__slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: var(--pl-slot-w);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.pitlane__slot:not(.is-center) {
+  cursor: pointer;
+}
+
+.pitlane__slot.is-center {
+  border-color: rgba(217, 0, 0, 0.45);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.pitlane__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: linear-gradient(150deg, #17171b, #0a0a0c);
+}
+
+.pitlane__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.85) brightness(0.7);
+  transition: filter 0.6s ease;
+}
+
+.pitlane__slot.is-center .pitlane__media img {
+  filter: none;
+}
+
+.pitlane__ghost {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+}
+
+.pitlane__tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 7px 16px 7px 12px;
+  background: var(--red);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.pitlane__flag {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pitlane__info {
+  padding: 16px 20px 20px;
+}
+
+.pitlane__event {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.pitlane__result {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+  line-height: 1.35;
+  color: var(--fg);
+}
+
+.pitlane__detail {
+  margin-top: 6px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--fg-secondary);
+}
+
+/* ---------- Controls ---------- */
+.pitlane__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+
+.pitlane__btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fg);
+  cursor: pointer;
+  transition: border-color 0.25s, background-color 0.25s, opacity 0.25s;
+}
+
+.pitlane__btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pitlane__btn:hover:not(:disabled) {
+  border-color: var(--red);
+  background: var(--red-glow);
+}
+
+.pitlane__btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pitlane__hint {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (max-width: 899px) {
+  .pitlane {
+    --pl-slot-w: min(440px, 78vw);
+  }
+
+  .pitlane__marker-year {
+    display: none;
+  }
+
+  .pitlane__marker.is-current .pitlane__marker-year {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pitlane__lap i {
+    animation: none;
+  }
+}

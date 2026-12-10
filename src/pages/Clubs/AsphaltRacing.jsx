@@ -28,6 +28,7 @@ const SECTIONS = [
         'Asphalt Racing is the go-karting team of SAE Amritapuri. Students design, fabricate and race their own karts, taking a machine from first sketch to the grid at national karting championships.',
         'Karting is where many of the chapter’s engineers first learn to build a race vehicle, and Asphalt Racing Amrita laid the foundations on which the Vortex formula programme was later built.',
       ],
+      photos: [{ src: HERITAGE[0].image, alt: 'The 2014 kart, Snipe' }],
     },
   },
   {

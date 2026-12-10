@@ -1,20 +1,5 @@
 import { useEffect, useRef } from 'react'
 
-// Verified Wikimedia Commons off-road dirt-bike / motocross CC-licensed WebM clips.
-// Primary clip: 10s 720p (1.33 MB) for fast initial load and seamless looping.
-const OFFROAD_VIDEO_SOURCES = [
-  {
-    src: 'https://commons.wikimedia.org/wiki/Special:FilePath/Korumburra_Ride_Day_(4161926625).webm',
-    type: 'video/webm',
-  },
-  {
-    src: 'https://upload.wikimedia.org/wikipedia/commons/3/37/Kawasaki_kxf_250_-_Mx_Zasavje_-_Motocross_track_Trbovlje.webm',
-    type: 'video/webm',
-  },
-]
-
-const CHAPTER_TICKS = ['00', '01', '02', '03', '04']
-
 /**
  * Lightweight scroll-reactive off-road terrain dust/gravel spray canvas.
  * Mirrors the ground dispersion phase from the reference video without heavy blur or GPU cost.
@@ -126,81 +111,15 @@ function TerrainSprayCanvas({ intensityRef, velocityRef, reducedMotion }) {
 }
 
 export default function CrossCrewBackdrop({
-  activeChapter,
   terrainIntensityRef,
   scrollVelocityRef,
   reducedMotion,
 }) {
-  const videoRef = useRef(null)
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return
-
-    if (reducedMotion) {
-      video.pause()
-      return
-    }
-
-    const playSafe = () => {
-      video.play().catch(() => {
-        // Ignore autoplay promise rejections if browser defers media playback
-      })
-    }
-    playSafe()
-
-    const onVisibility = () => {
-      if (document.hidden) video.pause()
-      else playSafe()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-
-    return () => {
-      document.removeEventListener('visibilitychange', onVisibility)
-      video.pause()
-    }
-  }, [reducedMotion])
-
   return (
     <>
-      {/* Top chapter scroll scrubber bar (mirrors reference video top timeline track) */}
-      <div className="crosscrew-scrubber" aria-hidden="true">
-        <div className="crosscrew-scrubber__inner">
-          <span className="crosscrew-scrubber__code">
-            {CHAPTER_TICKS[activeChapter] || '00'}
-          </span>
-          <div className="crosscrew-scrubber__track">
-            <div className="crosscrew-scrubber__fill" />
-            <div className="crosscrew-scrubber__ticks">
-              {CHAPTER_TICKS.map((tick, idx) => (
-                <span
-                  key={tick}
-                  className={`crosscrew-scrubber__tick ${activeChapter >= idx ? 'is-passed' : ''}`}
-                />
-              ))}
-            </div>
-          </div>
-          <span className="crosscrew-scrubber__code">04</span>
-        </div>
-      </div>
-
-      {/* Fixed subtle off-road motorcycle racing backdrop */}
+      {/* Fixed backdrop: dot matrix, ground datum and terrain spray (no video) */}
       <div className="crosscrew-bg" aria-hidden="true">
         <div className="crosscrew-stage-frame">
-          <video
-            ref={videoRef}
-            className="crosscrew-video"
-            autoPlay={!reducedMotion}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-          >
-            {OFFROAD_VIDEO_SOURCES.map((source) => (
-              <source key={source.src} src={source.src} type={source.type} />
-            ))}
-          </video>
-
           <div className="crosscrew-bg__veil" />
           <div className="crosscrew-dotmatrix" />
           <div className="crosscrew-datum" />

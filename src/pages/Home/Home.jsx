@@ -20,7 +20,11 @@ import './Home.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const Car3D = lazy(() => import('../../components/Car3D/Car3D.jsx'))
+// Start downloading the 3D scene as soon as the page script runs (while the intro
+// plays), not when the hero first renders it.
+const loadCar3D = () => import('../../components/Car3D/Car3D.jsx')
+const Car3D = lazy(loadCar3D)
+loadCar3D()
 
 // The hero starts on the F1 car; visitors flip through the models with the
 // previous / next buttons. `?model=f1|bike|rocket` starts on another one (handy for testing).
