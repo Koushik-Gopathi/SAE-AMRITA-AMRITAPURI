@@ -7,17 +7,32 @@
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: var(--loader-bg);
   color: var(--fg);
   pointer-events: none;
+}
+
+/* Fades out while the car leaves, so the hero shows through. */
+.loader__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--loader-bg);
 }
 
 .loader__stage {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+/* The 3D car sits above the badge. */
+.loader__canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
 
 /* ---------- F1 RACING CAR ---------- */

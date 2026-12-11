@@ -1,0 +1,156 @@
+/**
+ * Cars Through the Years (2011–2019) for the Vortex Motorsports 3D Spiral.
+ * Uses the 6 exact car photographs and competition history from SAE Amritapuri.
+ */
+export const VORTEX_CARS = [
+  {
+    id: 'supra-2011',
+    brand: 'SAE SUPRA 2011',
+    title: 'Bheem · Maiden Formula Car',
+    headline: '2011\nSAE SUPRA.',
+    layout: 'full',
+    color: '#D01C35',
+    ink: '#FFF3F1',
+    fy: 0.5,
+    photo: '/images/cars/supra-2011.jpg',
+    fallbackPhoto: '/images/cars/supra-2012.jpg',
+    role: 'Car: Bheem',
+    channels: 'SAE SUPRA 2011 · 30th Overall',
+    year: '2011',
+    stats: [
+      { value: '30th', label: 'Overall national rank' },
+      { value: '#1', label: 'Recycled-can attenuator' },
+    ],
+    caseText:
+      'India’s first recycled-can impact attenuator. Bheem was Amritapuri’s first student-built formula race car at SAE SUPRA 2011, earning special recognition for safety innovation and laying the foundation for 15+ years on the grid.',
+    specs: {
+      chassis: 'Amritapuri’s first student-built tubular formula frame',
+      powertrain: '500cc single-cylinder chain-drive setup',
+    },
+  },
+  {
+    id: 'supra-2012',
+    brand: 'SAE SUPRA 2012',
+    title: 'Garud · Best Suspension Design',
+    headline: '2012\nSAE SUPRA.',
+    layout: 'band',
+    color: '#FF5A3C',
+    ink: '#FFF6F0',
+    fy: 0.5,
+    photo: '/images/cars/supra-2012.jpg',
+    fallbackPhoto: '/images/cars/supra-2011.jpg',
+    role: 'Car: Garud',
+    channels: 'SAE SUPRA 2012 · 23rd Overall',
+    year: '2012',
+    stats: [
+      { value: '23rd', label: 'Overall position' },
+      { value: '#1', label: 'Best Suspension Design' },
+    ],
+    caseText:
+      'Garud moved Amritapuri into the top 25 at SAE SUPRA 2012, securing 23rd overall and winning the Best Suspension Design Award through custom pushrod rocker kinematics and improved chassis stiffness.',
+    specs: {
+      chassis: 'Custom pushrod-actuated suspension architecture',
+      powertrain: 'Tuned formula powertrain with balanced weight bias',
+    },
+  },
+  {
+    id: 'supra-2015',
+    brand: 'SAE SUPRA 2015',
+    title: 'All India Rank 27 · Buddh Circuit',
+    headline: '2015\nSAE SUPRA.',
+    layout: 'side',
+    color: '#E5E5E0',
+    ink: '#141414',
+    fy: 0.5,
+    photo: '/images/cars/supra-2015.jpg',
+    fallbackPhoto: '/images/cars/supra-2012.jpg',
+    role: 'SAE SUPRA · 89 Teams',
+    channels: 'Buddh International Circuit · AIR 27',
+    year: '2015',
+    stats: [
+      { value: 'AIR 27', label: 'Out of 89 teams' },
+      { value: '89', label: 'Competing teams' },
+    ],
+    caseText:
+      'Tested on the Formula 1 asphalt at Buddh International Circuit, our 2015 formula car climbed to All India Rank 27 out of 89 participating teams nationwide.',
+    specs: {
+      chassis: 'Mass-reduced steel spaceframe with inboard dampers',
+      powertrain: 'Endurance-calibrated IC powertrain',
+    },
+  },
+  {
+    id: 'hybrid-2016',
+    brand: 'Formula Hybrid 16',
+    title: 'Second Runner-Up · London & AIR 40 SUPRA',
+    headline: '2016\nHYBRID.',
+    layout: 'full',
+    color: '#B3122B',
+    ink: '#FFF1F1',
+    fy: 0.5,
+    photo: '/images/cars/supra-2016.jpg',
+    fallbackPhoto: '/images/cars/supra-2015.jpg',
+    role: '30-Member Team · International',
+    channels: 'Formula Hybrid London · SAE SUPRA AIR 40',
+    year: '2016',
+    stats: [
+      { value: '3rd', label: 'London Hybrid-in-Progress' },
+      { value: 'AIR 40', label: 'Of 89 teams at SUPRA' },
+    ],
+    caseText:
+      'A 30-member team represented Amrita Vishwa Vidyapeetham at SAE SUPRA 2016 (AIR 40 out of 89 teams) and captured the Second Runner-Up trophy in the "Hybrid-in-Progress" category at Formula Hybrid, London.',
+    specs: {
+      chassis: 'Lightweight multi-triangulated chromoly chassis',
+      powertrain: 'Hybrid-in-progress formula drivetrain platform',
+    },
+  },
+  {
+    id: 'hybrid-2017',
+    brand: 'Formula Hybrid 17',
+    title: 'FCA Gracious Professionalism & AIR 44',
+    headline: '2017\nHYBRID.',
+    layout: 'band',
+    color: '#A3967F',
+    ink: '#141414',
+    fy: 0.5,
+    photo: '/images/cars/supra-2017.jpg',
+    fallbackPhoto: '/images/cars/supra-2016.jpg',
+    role: 'KTM Duke 390 Powered',
+    channels: 'Formula Hybrid FCA Award · SUPRA AIR 44',
+    year: '2017',
+    stats: [
+      { value: 'AIR 44', label: 'Out of 112 teams' },
+      { value: '373cc', label: 'KTM Duke 390 engine' },
+    ],
+    caseText:
+      'Powered by a KTM Duke 390 engine against 112 teams at SAE SUPRA 2017 (AIR 44), and honoured internationally at Formula Hybrid London with Fiat Chrysler Automobiles’ (FCA) prestigious Gracious Professionalism Award.',
+    specs: {
+      chassis: 'Compact wheelbase track-developed spaceframe',
+      powertrain: 'KTM Duke 390 single-cylinder with custom ECU mapping',
+    },
+  },
+  {
+    id: 'hybrid-2019',
+    brand: 'Formula Hybrid 19',
+    title: '5th Overall · Electric Vehicle Category',
+    headline: '2019\nHYBRID EV.',
+    layout: 'side',
+    color: '#7A1020',
+    ink: '#FFEDEF',
+    fy: 0.5,
+    photo: '/images/cars/formula-hybrid-2019.jpg',
+    fallbackPhoto: '/images/cars/supra-2017.jpg',
+    role: 'Electric Vehicle Category',
+    channels: 'Formula Hybrid London · Sole Kerala Team',
+    year: '2019',
+    stats: [
+      { value: '5th', label: 'Among 12 global EV teams' },
+      { value: '1 of 3', label: 'Teams from India' },
+    ],
+    caseText:
+      'Representing Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid London, the team secured 5th Overall among 12 competing teams in the Electric Vehicle category—one of only 3 Indian teams and the sole team from Kerala.',
+    specs: {
+      chassis: 'All-electric Formula Hybrid race chassis',
+      powertrain: 'High-voltage battery pack & electric traction drive',
+    },
+  },
+]
