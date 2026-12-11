@@ -93,28 +93,10 @@ function AppContent({ ready }) {
   )
 }
 
-// The intro animation plays once per visit (browser tab session). Moving between
-// pages, refreshing or opening a club link again in the same tab skips it.
-const INTRO_KEY = 'sae-intro-seen'
-
-function shouldPlayIntro() {
-  try {
-    return sessionStorage.getItem(INTRO_KEY) !== '1'
-  } catch {
-    return true
-  }
-}
-
-function markIntroSeen() {
-  try {
-    sessionStorage.setItem(INTRO_KEY, '1')
-  } catch {
-    // storage blocked: the intro simply plays again next time
-  }
-}
-
+// The intro animation plays on every page load (including refresh). Moving between pages
+// inside the site doesn't reload, so it doesn't replay then.
 export default function App() {
-  const [loading, setLoading] = useState(shouldPlayIntro)
+  const [loading, setLoading] = useState(true)
 
   // No scrolling the page underneath while the loader is playing.
   useEffect(() => {
@@ -129,10 +111,7 @@ export default function App() {
           {loading && (
             <Loader
               key="loader"
-              onDone={() => {
-                markIntroSeen()
-                setLoading(false)
-              }}
+              onDone={() => setLoading(false)}
             />
           )}
         </AnimatePresence>

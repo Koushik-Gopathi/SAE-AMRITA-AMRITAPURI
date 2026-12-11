@@ -141,6 +141,15 @@ export default function SiteFooter() {
             Facebook ↗
           </a>
 
+          {/* Instagram */}
+          <a
+            href={contact.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Instagram ↗
+          </a>
+
           {/* Amrita Website */}
           <a
             href={contact.university}

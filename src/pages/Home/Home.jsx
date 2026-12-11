@@ -8,6 +8,7 @@ import 'lenis/dist/lenis.css'
 
 import { HERO_MODELS } from '../../components/Car3D/models.js'
 import { setLenis } from '../../utils/smoothScroll.js'
+import VideoHero from '../../components/VideoHero/VideoHero.jsx'
 import StatsStrip from '../../sections/StatsStrip.jsx'
 import About from '../../sections/About.jsx'
 import Clubs from '../../sections/Clubs.jsx'
@@ -24,7 +25,12 @@ gsap.registerPlugin(ScrollTrigger)
 // plays), not when the hero first renders it.
 const loadCar3D = () => import('../../components/Car3D/Car3D.jsx')
 const Car3D = lazy(loadCar3D)
-loadCar3D()
+// Paused while the video hero is being tried out (see SHOW_3D_HERO below).
+// loadCar3D()
+
+// The 3D model hero is switched off for now in favour of the video hero.
+// Set to true to bring the 3D hero back (and turn off <VideoHero /> below).
+const SHOW_3D_HERO = false
 
 // The hero starts on the F1 car; visitors flip through the models with the
 // previous / next buttons. `?model=f1|bike|rocket` starts on another one (handy for testing).
@@ -131,8 +137,8 @@ export default function Home({ ready }) {
         }
       })
 
-      // 3. Subtle background parallax
-      gsap.to('.home__grid', {
+      // 3. Subtle background parallax (3D hero only)
+      if (SHOW_3D_HERO) gsap.to('.home__grid', {
         yPercent: 12,
         ease: 'none',
         scrollTrigger: {
@@ -175,7 +181,11 @@ export default function Home({ ready }) {
         <div className="scroll-progress__bar" />
       </div>
 
-      {/* HERO */}
+      {/* VIDEO HERO */}
+      {!SHOW_3D_HERO && <VideoHero ready={ready} />}
+
+      {/* 3D MODEL HERO (switched off for now) */}
+      {SHOW_3D_HERO && (
       <div className="home" id="home">
         <div className="home__grid" aria-hidden />
         <div className="home__glow" aria-hidden />
@@ -304,6 +314,7 @@ export default function Home({ ready }) {
           <i />
         </motion.div> */}
       </div>
+      )}
 
       <StatsStrip />
 
