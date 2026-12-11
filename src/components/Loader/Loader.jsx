@@ -5,8 +5,9 @@ import LoaderModel3D from './LoaderModel3D.jsx'
 import { chooseLoaderVehicle } from './vehicles.js'
 import './Loader.css'
 
-const DRIVE_SECONDS = 4.6
-const EXIT_FADE = { duration: 0.25, ease: 'easeOut' }
+const DRIVE_SECONDS_HERO = 4.6
+const DRIVE_SECONDS_SUBPAGE = 4.2
+const EXIT_FADE = { duration: 0.28, ease: 'easeOut' }
 
 export default function Loader({ onReveal, onDone }) {
   const [vehicle] = useState(chooseLoaderVehicle)
@@ -36,20 +37,33 @@ export default function Loader({ onReveal, onDone }) {
     return () => clearTimeout(fallback)
   }, [readyToDrive])
 
-  // Reveal the underlying website as soon as the camera begins its smooth tilt.
+  // Reveal the underlying website smoothly once the rotation finishes / dive starts.
   useMotionValueEvent(progress, 'change', (p) => {
-    if (!revealedRef.current && p >= 0.50) {
+    const revealAt = hasHeroTarget ? 0.50 : 0.54
+    if (!revealedRef.current && p >= revealAt) {
       revealedRef.current = true
       onRevealRef.current?.()
     }
   })
 
-  // Backdrop dissolves into the homepage while the 3D car glides into the hero slot.
-  const backdropOpacity = useTransform(progress, [0.50, 0.84], [1, 0])
+  // Backdrop dissolves smoothly to reveal either the homepage hero or the club page.
+  const backdropOpacity = useTransform(
+    progress,
+    hasHeroTarget ? [0.50, 0.84] : [0.54, 0.90],
+    [1, 0],
+  )
 
-  // Center SAE badge appears inside the donut and clears smoothly before the homepage hero reveals.
-  const badgeOpacity = useTransform(progress, [0.18, 0.34, 0.50, 0.66], [0, 1, 1, 0])
-  const badgeScale = useTransform(progress, [0.18, 0.34, 0.50, 0.66], [0.88, 1, 1, 1.05])
+  // Center SAE badge appears inside the donut and fades cleanly before reveal completes.
+  const badgeOpacity = useTransform(
+    progress,
+    hasHeroTarget ? [0.18, 0.34, 0.50, 0.66] : [0.18, 0.34, 0.50, 0.68],
+    [0, 1, 1, 0],
+  )
+  const badgeScale = useTransform(
+    progress,
+    hasHeroTarget ? [0.18, 0.34, 0.50, 0.66] : [0.18, 0.34, 0.50, 0.68],
+    [0.88, 1, 1, 1.05],
+  )
 
   useEffect(() => {
     if (!readyToDrive) return
@@ -64,8 +78,9 @@ export default function Loader({ onReveal, onDone }) {
       }
     }
 
+    const duration = reduced ? 0.75 : hasHeroTarget ? DRIVE_SECONDS_HERO : DRIVE_SECONDS_SUBPAGE
     const controls = animate(progress, 1, {
-      duration: reduced ? 0.75 : DRIVE_SECONDS,
+      duration,
       ease: 'linear',
       onComplete: () => {
         onDoneRef.current?.()
@@ -75,7 +90,7 @@ export default function Loader({ onReveal, onDone }) {
     return () => {
       controls.stop()
     }
-  }, [progress, readyToDrive])
+  }, [progress, readyToDrive, hasHeroTarget])
 
   return (
     <motion.div
