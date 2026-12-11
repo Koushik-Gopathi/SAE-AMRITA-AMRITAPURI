@@ -6,7 +6,10 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
 import ClubMedia from '../../components/ClubMedia/ClubMedia.jsx'
+import { SectionContent } from '../../components/ClubDetail/ClubDetailLayout.jsx'
+import { ClubProgress, useClubMotion } from '../../components/ClubMotion/ClubMotion.jsx'
 import SeasonCard from '../../components/SeasonCard.jsx'
+import VortexSpiral from '../../components/VortexSpiral/VortexSpiral.jsx'
 import SiteFooter from '../../components/SiteFooter.jsx'
 import { useRouter } from '../../context/RouterContext.jsx'
 import { getClubById } from '../../data/clubs.js'
@@ -52,9 +55,69 @@ const HERITAGE = [
   },
 ]
 
+// Cards for the 3D "through the years" spiral (same component as the Vortex page),
+// built only from the heritage facts above.
+const SPIRAL = [
+  {
+    id: 'baja-2013',
+    brand: 'BAJA SAEINDIA 2013',
+    title: 'Haya · 40th of 276 teams',
+    headline: '2013\nBAJA.',
+    layout: 'full',
+    color: '#C2410C',
+    ink: '#FFF4EC',
+    fy: 0.5,
+    photo: wix('fde18f_7f35dfe26226437a90277b596cba1de1.jpg', 1280, 800),
+    role: 'Vehicle: Haya',
+    channels: 'BAJA SAEINDIA 2013 · 40th of 276',
+    year: '2013',
+    stats: [
+      { value: '40th', label: 'Of 276 teams' },
+      { value: '1 of 2', label: 'Kerala teams in the finale' },
+    ],
+    caseText: 'Haya placed 40th of 276 teams at BAJA SAEINDIA 2013, and the team was one of only two from Kerala to reach the finale.',
+  },
+  {
+    id: 'baja-2014',
+    brand: 'BAJA SAEINDIA 2014',
+    title: 'Airavat · 38th of 367 teams',
+    headline: '2014\nBAJA.',
+    layout: 'band',
+    color: '#E0A526',
+    ink: '#1A1408',
+    fy: 0.5,
+    photo: wix('fde18f_a446030c061d4dff8b2c95ee1c9e2dbe.jpg', 1280, 800),
+    role: 'Vehicle: Airavat',
+    channels: 'BAJA SAEINDIA 2014 · 38th of 367',
+    year: '2014',
+    stats: [
+      { value: '38th', label: 'Of 367 teams' },
+      { value: '#1', label: 'Only Kerala team in the finale' },
+    ],
+    caseText: 'Airavat placed 38th of 367 teams at BAJA SAEINDIA 2014, and the team was the only one from Kerala to reach the finale.',
+  },
+  {
+    id: 'baja-2015',
+    brand: 'BAJA SAEINDIA 2015',
+    title: 'Nandi · Third BAJA build',
+    headline: '2015\nBAJA.',
+    layout: 'side',
+    color: '#5B6B3A',
+    ink: '#F4F7EC',
+    fy: 0.5,
+    photo: wix('fde18f_91f94a8de22a41c9812edcd48ac245a7.jpg', 1280, 800),
+    role: 'Vehicle: Nandi',
+    channels: 'BAJA SAEINDIA · February 2015',
+    year: '2015',
+    stats: [{ value: '3rd', label: 'BAJA build' }],
+    caseText: 'Nandi was the team’s third BAJA vehicle, built for the February 2015 season.',
+  },
+]
+
 const SECTIONS = [
   {
     id: 'overview',
+    motion: 'highlight',
     type: 'richText',
     eyebrow: 'Overview',
     title: 'Built for rough terrain',
@@ -67,6 +130,7 @@ const SECTIONS = [
   },
   {
     id: 'what-we-do',
+    motion: 'stack',
     type: 'list',
     eyebrow: 'Engineering',
     title: 'What the team builds',
@@ -83,16 +147,14 @@ const SECTIONS = [
     id: 'heritage',
     eyebrow: 'Competitions',
     title: 'BAJA heritage',
-    render: () => (
-      <div className="legacy__grid">
-        {HERITAGE.map((season) => (
-          <SeasonCard key={season.year} season={season} details />
-        ))}
-      </div>
-    ),
+    // Same 3D spiral as the Vortex "Cars through the years" section.
+    render: () => <VortexSpiral cars={SPIRAL} noun="vehicles" />,
   },
   {
     id: 'updates',
+    motion: 'zoom',
+    zoomPhotos: HERITAGE.map((season) => season.image),
+    zoomBackdrop: { src: HERITAGE[1].image, alt: 'The 2014 BAJA vehicle, Airavat' },
     type: 'richText',
     eyebrow: 'Team',
     title: 'Team, vehicles & season updates',
@@ -109,6 +171,8 @@ export default function CrossCrew() {
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
+  // Same section motion as Vortex and Asphalt (ClubMotion); the terrain backdrop below stays.
+  useClubMotion(pageRef, true)
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -217,49 +281,7 @@ export default function CrossCrew() {
         },
       })
 
-      // 5. Progressive section/card entrances
-      const sectionIds = ['overview', 'what-we-do', 'heritage', 'updates']
-
-      sectionIds.forEach((id) => {
-        const el = document.getElementById(id)
-        if (!el) return
-
-        gsap.fromTo(
-          el,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.75,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 85%',
-              once: true,
-            },
-          }
-        )
-
-        const items = el.querySelectorAll('.club-list__item, .season, .club-placeholder-box')
-        if (items.length) {
-          gsap.fromTo(
-            items,
-            { y: 20, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.65,
-              stagger: 0.09,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 78%',
-                once: true,
-              },
-            }
-          )
-        }
-      })
+      // Section entrances now come from ClubMotion (useClubMotion above).
 
       ScrollTrigger.refresh()
     }, root)
@@ -288,7 +310,8 @@ export default function CrossCrew() {
   }
 
   return (
-    <main className="club-detail crosscrew-page" ref={pageRef}>
+    <main className="club-detail club-detail--motion crosscrew-page" ref={pageRef}>
+      <ClubProgress total={SECTIONS.length} />
       <CrossCrewBackdrop
         terrainIntensityRef={terrainIntensityRef}
         scrollVelocityRef={scrollVelocityRef}
@@ -347,7 +370,13 @@ export default function CrossCrew() {
 
         <div className="club-sections">
           {SECTIONS.map((section, idx) => (
-            <section key={section.id} id={section.id} className="club-section">
+            <section
+              key={section.id}
+              id={section.id}
+              className="club-section"
+              data-motion={section.motion}
+              data-label={section.eyebrow}
+            >
               <header className="club-section__header">
                 <p className="section-heading__eyebrow">
                   <span>{String(idx + 1).padStart(2, '0')}</span> {section.eyebrow}
@@ -355,34 +384,7 @@ export default function CrossCrew() {
                 <h2 className="club-section__title">{section.title}</h2>
               </header>
 
-              {typeof section.render === 'function' ? (
-                section.render()
-              ) : section.content ? (
-                section.type === 'richText' ? (
-                  <div className="club-richtext">
-                    {section.content.paragraphs.map((text, pIdx) => (
-                      <p key={pIdx}>{text}</p>
-                    ))}
-                  </div>
-                ) : (
-                  <ul className="club-list">
-                    {section.content.items.map((item, itemIdx) => (
-                      <li key={itemIdx} className="club-list__item">
-                        <strong>{item.title}</strong>
-                        {item.text && <p>{item.text}</p>}
-                      </li>
-                    ))}
-                  </ul>
-                )
-              ) : (
-                <div className="club-placeholder-box">
-                  <div className="club-placeholder-box__head">
-                    <span className="club-placeholder-box__badge">Coming soon</span>
-                    <span className="club-placeholder-box__club">{club.name}</span>
-                  </div>
-                  <p className="club-placeholder-box__text">{section.placeholderText}</p>
-                </div>
-              )}
+              <SectionContent clubName={club.name} section={section} fx={section.motion} />
             </section>
           ))}
         </div>

@@ -1,0 +1,706 @@
+/* Scroll-motion versions of club page sections (see ClubMotion.jsx).
+   Everything is scoped to .club-detail--motion, so club pages that don't opt in are unchanged. */
+
+.club-detail--motion {
+  --cm-sticky-top: 110px; /* keep in step with STICKY_TOP in ClubMotion.jsx */
+  --cm-sticky-step: 18px; /* keep in step with STICKY_STEP */
+}
+
+/* Let wide motion content (the horizontal track) overflow without widening the page grid. */
+.club-detail--motion .club-section {
+  min-width: 0;
+}
+
+/* More room between sections so each one gets its own moment. */
+.club-detail--motion .club-sections {
+  gap: clamp(96px, 14vh, 160px);
+}
+
+/* ---------- Page progress + lap counter ---------- */
+.cm-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.cm-progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  box-shadow: 0 0 12px var(--red-glow);
+}
+
+.cm-lap {
+  position: fixed;
+  left: clamp(14px, 2vw, 32px);
+  top: 50%;
+  z-index: 40;
+  display: none;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 6px;
+  transform: translateY(-50%);
+  font-family: var(--font-display);
+  color: var(--fg);
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+@media (min-width: 1320px) {
+  .cm-lap {
+    display: grid;
+  }
+}
+
+.cm-lap.is-off,
+.cm-lap.is-hidden {
+  opacity: 0;
+}
+
+.cm-lap__num {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--red);
+}
+
+.cm-lap__total {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.cm-lap__label {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+/* ---------- 1. Highlight statement ---------- */
+.club-richtext.cm-highlight {
+  max-width: 1040px;
+  gap: 1.4em;
+}
+
+.club-richtext.cm-highlight p {
+  font-family: var(--font-body);
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.club-richtext.cm-highlight p:first-child {
+  font-weight: 600;
+}
+
+.cm-word {
+  display: inline;
+}
+
+/* ---------- 2. Split: text held left, photos open on the right ---------- */
+.cm-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.cm-split__text {
+  position: sticky;
+  top: 22vh;
+  display: grid;
+  gap: 1.4rem;
+}
+
+.cm-split__para {
+  color: var(--fg-secondary);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.75;
+  transition: opacity 0.5s ease, color 0.5s ease;
+}
+
+.cm-split__para:not(.is-active) {
+  opacity: 0.38;
+}
+
+.cm-split__para.is-active {
+  color: var(--fg);
+}
+
+.cm-split__media {
+  display: grid;
+  gap: clamp(28px, 6vh, 64px);
+}
+
+.cm-split__group {
+  display: grid;
+  gap: clamp(20px, 3vh, 32px);
+}
+
+/* Whole photo, never cropped once open. */
+.cm-split__shot {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.cm-split__shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}
+
+@media (max-width: 899px) {
+  .cm-split {
+    grid-template-columns: 1fr;
+  }
+
+  .cm-split__text {
+    position: static;
+  }
+
+  .cm-split__para:not(.is-active) {
+    opacity: 1;
+  }
+}
+
+/* ---------- 3. Stack: points pin like slides ---------- */
+.club-detail--motion [data-motion='stack'] .club-list {
+  gap: 6vh;
+  padding-bottom: 8vh;
+}
+
+.club-detail--motion [data-motion='stack'] .club-list__item {
+  position: sticky;
+  top: calc(var(--cm-sticky-top) + var(--i, 0) * var(--cm-sticky-step));
+  min-height: min(38vh, 340px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: clamp(20px, 3vw, 44px);
+  padding: clamp(28px, 4vw, 52px);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+
+.club-detail--motion [data-motion='stack'] .club-list__item::before {
+  display: none;
+}
+
+.cm-stack__num {
+  grid-row: 1 / span 2;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--red);
+}
+
+.club-detail--motion [data-motion='stack'] .club-list__item strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.9rem);
+  text-transform: uppercase;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.club-detail--motion [data-motion='stack'] .club-list__item p {
+  font-size: clamp(0.98rem, 1.2vw, 1.12rem);
+  max-width: 720px;
+}
+
+/* ---------- 4. Showcase: pinned car stage with spec callouts ---------- */
+.cm-show__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 24px);
+  min-height: min(80vh, 760px);
+}
+
+.cm-show__col {
+  display: grid;
+  gap: clamp(28px, 6vh, 64px);
+}
+
+.cm-show__callout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cm-show__callout.is-right {
+  flex-direction: row-reverse;
+  text-align: left;
+}
+
+.cm-show__callout.is-left {
+  text-align: right;
+}
+
+.cm-show__body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.cm-show__body span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.cm-show__body strong {
+  font-size: clamp(0.92rem, 1.1vw, 1.05rem);
+  font-weight: 600;
+  color: var(--fg);
+  line-height: 1.35;
+}
+
+.cm-show__wire {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 clamp(36px, 5vw, 90px);
+}
+
+.cm-show__line {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border-strong), var(--red));
+  transform-origin: 0 50%;
+}
+
+.is-right .cm-show__line {
+  background: linear-gradient(270deg, var(--border-strong), var(--red));
+  transform-origin: 100% 50%;
+}
+
+.cm-show__dot {
+  position: absolute;
+  right: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 4px var(--red-glow);
+}
+
+.is-right .cm-show__dot {
+  right: auto;
+  left: -4px;
+}
+
+.cm-show__center {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+/* Photos share one frame; whole photos, letterboxed on dark rather than cropped. */
+.cm-show__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #050506;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+
+.cm-show__shot {
+  position: absolute;
+  inset: 0;
+}
+
+.cm-show__car {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cm-show__shot-caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-left: 2px solid var(--red);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.cm-show__center figcaption {
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.cm-show__stat {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.cm-show__stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cm-show__stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-show__num {
+  color: var(--red);
+}
+
+@media (max-width: 899px) {
+  .cm-show__stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: 24px;
+  }
+
+  .cm-show__center {
+    order: -1;
+  }
+
+  .cm-show__col {
+    gap: 14px;
+  }
+
+  .cm-show__callout,
+  .cm-show__callout.is-left,
+  .cm-show__callout.is-right {
+    flex-direction: row;
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+  }
+
+  .cm-show__wire {
+    display: none;
+  }
+}
+
+/* ---------- 5. Track: pinned horizontal run ---------- */
+.cm-track-wrap {
+  position: relative;
+}
+
+@media (min-width: 900px) {
+  .cm-track.club-cards-grid {
+    display: flex;
+    gap: clamp(20px, 2.4vw, 36px);
+    width: max-content;
+    will-change: transform;
+  }
+
+  .cm-track .club-item-card {
+    width: clamp(340px, 34vw, 500px);
+    min-height: min(54vh, 460px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(26px, 3vw, 40px);
+    border-radius: 14px;
+    background:
+      radial-gradient(120% 80% at 100% 0%, var(--red-glow), transparent 55%),
+      var(--bg-elevated);
+  }
+
+  /* Panels with a photo: photo on top, text below. */
+  .cm-track .club-item-card.has-photo {
+    justify-content: flex-start;
+    padding-top: clamp(16px, 1.6vw, 22px);
+  }
+
+  .cm-track .has-photo .cm-track__num {
+    margin: 18px 0 10px;
+    font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  }
+
+  .cm-track .club-item-card h3 {
+    font-size: clamp(1.4rem, 2.2vw, 2rem);
+  }
+
+  .cm-track .club-item-card p {
+    font-size: 1.02rem;
+    max-width: 380px;
+  }
+}
+
+.cm-track__num {
+  margin-bottom: auto;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--border-strong);
+}
+
+.cm-track__photo {
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #050506;
+}
+
+.cm-track__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cm-track__bar {
+  display: none;
+  height: 2px;
+  margin-top: 28px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+@media (min-width: 900px) {
+  .cm-track__bar {
+    display: block;
+    width: min(100%, 1100px);
+  }
+}
+
+.cm-track__fill {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (max-width: 899px) {
+  .cm-track__num {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 2.4rem;
+  }
+}
+
+/* ---------- 6. Race line timeline ---------- */
+.cm-raceline {
+  position: relative;
+  padding-left: clamp(36px, 5vw, 64px);
+}
+
+.cm-raceline__rail {
+  position: absolute;
+  left: clamp(10px, 1.6vw, 20px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.cm-raceline__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform-origin: 50% 0;
+  transform: scaleY(0);
+  box-shadow: 0 0 10px var(--red-glow);
+}
+
+.cm-raceline article::after {
+  content: '';
+  position: absolute;
+  top: clamp(26px, 3.4vw, 38px);
+  left: calc(-1 * clamp(36px, 5vw, 64px) + clamp(10px, 1.6vw, 20px) - 7px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--border-strong);
+  transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.cm-raceline article.is-lit::after {
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 0 0 6px var(--red-glow);
+}
+
+/* ---------- 7. Wave ---------- */
+.club-detail--motion [data-motion='wave'] .club-member-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, box-shadow 0.35s;
+}
+
+.club-detail--motion [data-motion='wave'] .club-member-card:hover {
+  border-color: var(--red);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.cm-initials {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 16px;
+  border: 1.5px solid var(--red);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--fg);
+  background: radial-gradient(circle at 30% 25%, var(--red-glow), transparent 70%);
+}
+
+.cm-member__rule {
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin: 10px 0 8px;
+  background: var(--red);
+  transform-origin: 0 50%;
+}
+
+/* ---------- 8. Assemble ---------- */
+.club-detail--motion [data-motion='assemble'] .club-cards-grid,
+.club-detail--motion [data-motion='assemble'] .legacy__grid {
+  perspective: 1400px;
+}
+
+.club-detail--motion [data-motion='assemble'] .club-item-card,
+.club-detail--motion [data-motion='assemble'] .season {
+  will-change: transform, opacity;
+}
+
+/* ---------- 10. Zoom-through outro ---------- */
+.cm-zoom {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.cm-zoom__layers {
+  display: none;
+}
+
+/* Team photo behind the closing line, darkened so the text stays readable. */
+.cm-zoom__backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #050506;
+}
+
+.cm-zoom__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  opacity: 0.42;
+}
+
+.cm-zoom__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 70% at 50% 50%, rgba(5, 5, 6, 0.35), rgba(5, 5, 6, 0.9)),
+    linear-gradient(180deg, transparent 50%, rgba(5, 5, 6, 0.7));
+}
+
+.cm-zoom__content {
+  position: relative;
+  z-index: 1;
+  padding: clamp(36px, 6vw, 64px) clamp(20px, 4vw, 48px);
+  text-align: center;
+}
+
+.cm-zoom__lead {
+  max-width: 760px;
+  margin: 0 auto clamp(24px, 3vw, 36px);
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.cm-zoom__content .club-contact {
+  text-align: left;
+}
+
+@media (min-width: 900px) {
+  /* Fills the screen below the nav and the section title while pinned. */
+  .cm-zoom {
+    height: calc(100vh - 80px - 150px);
+    min-height: 460px;
+  }
+
+  .cm-zoom__layers {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cm-zoom__layer {
+    position: absolute;
+    width: clamp(220px, 24vw, 380px);
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    will-change: transform, opacity;
+  }
+
+  .cm-zoom__layer:nth-child(1) { left: 4%; top: 8%; }
+  .cm-zoom__layer:nth-child(2) { right: 5%; top: 6%; }
+  .cm-zoom__layer:nth-child(3) { left: 10%; bottom: 6%; }
+  .cm-zoom__layer:nth-child(4) { right: 9%; bottom: 8%; }
+  .cm-zoom__layer:nth-child(5) { left: 38%; top: 2%; }
+  .cm-zoom__layer:nth-child(6) { left: 40%; bottom: 2%; }
+
+  .cm-zoom__content {
+    width: min(100%, 900px);
+  }
+}

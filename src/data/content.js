@@ -245,6 +245,7 @@ export const contact = {
   email: 'sae@am.amrita.edu',
   university: 'https://www.amrita.edu/campus/amritapuri',
   facebook: 'https://www.facebook.com/SAE.Amrita',
+  instagram: 'https://www.instagram.com/sae.amritapuri/',
 }
 
 // ---------------------------------------------------------------------------
