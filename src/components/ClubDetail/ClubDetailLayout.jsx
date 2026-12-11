@@ -1,6 +1,15 @@
+import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import ClubMedia from '../ClubMedia/ClubMedia.jsx'
 import DriftStory from '../Drift/DriftStory.jsx'
+import {
+  CarShowcase,
+  ClubProgress,
+  HighlightText,
+  SplitReveal,
+  ZoomOutro,
+  useClubMotion,
+} from '../ClubMotion/ClubMotion.jsx'
 import SiteFooter from '../SiteFooter.jsx'
 import { useRouter } from '../../context/RouterContext.jsx'
 import { isModifiedClick } from '../../utils/navigation.js'
@@ -35,10 +44,32 @@ function SectionPlaceholder({ clubName, section }) {
   )
 }
 
-function SectionContent({ clubName, section }) {
-  if (typeof section.render === 'function') {
-    return section.render()
+// `fx` is the section's motion key when the page opts into scroll motion (see ClubMotion.jsx).
+// Shared with pages that build their own layout (Cross Crew).
+export function SectionContent({ clubName, section, fx }) {
+  const body = <SectionBody clubName={clubName} section={section} fx={fx} />
+  if (fx === 'raceline') {
+    return (
+      <div className="cm-raceline">
+        <div className="cm-raceline__rail" aria-hidden="true">
+          <span className="cm-raceline__fill" />
+        </div>
+        {body}
+      </div>
+    )
   }
+  if (fx === 'zoom') {
+    return (
+      <ZoomOutro photos={section.zoomPhotos} backdrop={section.zoomBackdrop} lead={section.zoomLead}>
+        {body}
+      </ZoomOutro>
+    )
+  }
+  return body
+}
+
+function SectionBody({ clubName, section, fx }) {
+  if (typeof section.render === 'function') return section.render()
 
   const { content, type } = section
   if (!content) {
@@ -47,6 +78,13 @@ function SectionContent({ clubName, section }) {
 
   if (type === 'richText') {
     const paragraphs = Array.isArray(content.paragraphs) ? content.paragraphs : [content]
+    if (fx === 'split' && Array.isArray(content.panels) && content.panels.length) {
+      return <SplitReveal panels={content.panels} />
+    }
+    if (fx === 'split' && Array.isArray(content.photos) && content.photos.length) {
+      return <SplitReveal panels={[{ paragraphs, photos: content.photos }]} />
+    }
+    if (fx === 'highlight') return <HighlightText paragraphs={paragraphs} />
     const text = (
       <div className="club-richtext">
         {paragraphs.map((p, idx) => (
@@ -69,7 +107,12 @@ function SectionContent({ clubName, section }) {
     return (
       <ul className="club-list">
         {items.map((item, idx) => (
-          <li key={idx} className="club-list__item">
+          <li key={idx} className="club-list__item" style={fx === 'stack' ? { '--i': idx } : undefined}>
+            {fx === 'stack' && (
+              <span className="cm-stack__num" aria-hidden="true">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+            )}
             {typeof item === 'string' ? (
               <span>{item}</span>
             ) : (
@@ -85,6 +128,7 @@ function SectionContent({ clubName, section }) {
   }
 
   if (type === 'specs') {
+    if (fx === 'showcase') return <CarShowcase content={content} />
     const specs = content.specs || []
     return (
       <div className="club-vehicle">
@@ -110,6 +154,36 @@ function SectionContent({ clubName, section }) {
 
   if (type === 'cards') {
     const items = Array.isArray(content) ? content : content.items || []
+    if (fx === 'track') {
+      return (
+        <div className="cm-track-wrap">
+          <div className="club-cards-grid cm-track">
+            {items.map((item, idx) => (
+              <article key={idx} className={`club-item-card${item.image ? ' has-photo' : ''}`}>
+                {item.image && (
+                  <figure className="cm-track__photo">
+                    <img src={item.image} alt={item.imageAlt || ''} loading="lazy" />
+                  </figure>
+                )}
+                <span className="cm-track__num" aria-hidden="true">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                {item.badge && (
+                  <div className="club-item-card__meta">
+                    <span className="club-item-card__badge">{item.badge}</span>
+                  </div>
+                )}
+                {item.title && <h3>{item.title}</h3>}
+                {item.description && <p>{item.description}</p>}
+              </article>
+            ))}
+          </div>
+          <div className="cm-track__bar" aria-hidden="true">
+            <span className="cm-track__fill" />
+          </div>
+        </div>
+      )
+    }
     return (
       <div className="club-cards-grid">
         {items.map((item, idx) => (
@@ -139,7 +213,18 @@ function SectionContent({ clubName, section }) {
                 <img src={member.image} alt={member.name} loading="lazy" />
               </div>
             )}
+            {!member.image && fx === 'wave' && (
+              <span className="cm-initials" aria-hidden="true">
+                {member.name
+                  .split(/\s+/)
+                  .filter((w) => w.length > 1)
+                  .slice(0, 2)
+                  .map((w) => w[0])
+                  .join('')}
+              </span>
+            )}
             <h3>{member.name}</h3>
+            {fx === 'wave' && <span className="cm-member__rule" aria-hidden="true" />}
             {member.role && <p className="club-member-card__role">{member.role}</p>}
             {member.subteam && <p className="club-member-card__subteam">{member.subteam}</p>}
           </article>
@@ -165,8 +250,10 @@ function SectionContent({ clubName, section }) {
   return <SectionPlaceholder clubName={clubName} section={section} />
 }
 
-export default function ClubDetailLayout({ club, sections }) {
+export default function ClubDetailLayout({ club, sections, motion: withMotion = false }) {
   const { navigate } = useRouter()
+  const mainRef = useRef(null)
+  useClubMotion(mainRef, withMotion)
 
   const handleBackToClubs = (event) => {
     if (isModifiedClick(event)) return
@@ -183,9 +270,10 @@ export default function ClubDetailLayout({ club, sections }) {
   }
 
   return (
-    <main className="club-detail">
+    <main ref={mainRef} className={`club-detail${withMotion ? ' club-detail--motion' : ''}`}>
       <div className="club-detail__grid-bg" aria-hidden="true" />
       <div className="club-detail__glow" aria-hidden="true" />
+      {withMotion && <ClubProgress total={sections.length} />}
 
       <div className="club-detail__container">
         <div className="club-detail__topbar">
@@ -241,7 +329,13 @@ export default function ClubDetailLayout({ club, sections }) {
 
         <div className="club-sections">
           {sections.map((section, idx) => (
-            <section key={section.id} id={section.id} className="club-section">
+            <section
+              key={section.id}
+              id={section.id}
+              className="club-section"
+              data-motion={withMotion && section.motion ? section.motion : undefined}
+              data-label={section.eyebrow}
+            >
               <header className="club-section__header">
                 <p className="section-heading__eyebrow">
                   <span>{String(idx + 1).padStart(2, '0')}</span> {section.eyebrow}
@@ -249,7 +343,7 @@ export default function ClubDetailLayout({ club, sections }) {
                 <h2 className="club-section__title">{section.title}</h2>
               </header>
 
-              <SectionContent clubName={club.name} section={section} />
+              <SectionContent clubName={club.name} section={section} fx={withMotion ? section.motion : null} />
             </section>
           ))}
         </div>

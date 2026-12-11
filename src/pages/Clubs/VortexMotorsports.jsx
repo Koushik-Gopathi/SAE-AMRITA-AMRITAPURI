@@ -1,12 +1,8 @@
 import ClubDetailLayout from '../../components/ClubDetail/ClubDetailLayout.jsx'
-import SeasonCard from '../../components/SeasonCard.jsx'
+import VortexSpiral from '../../components/VortexSpiral/VortexSpiral.jsx'
 import { getClubById } from '../../data/clubs.js'
-import { legacy } from '../../data/content.js'
 
 const club = getClubById('vortex-motorsports')
-
-// Formula cars with a photo, from the chapter's track record. Click one for its result.
-const CARS = legacy.filter((season) => season.image?.startsWith('/images/cars/'))
 
 /**
  * Vortex Motorsports content, from the Vortex Amrita Racing sponsorship proposal (2027).
@@ -15,6 +11,7 @@ const CARS = legacy.filter((season) => season.image?.startsWith('/images/cars/')
 const SECTIONS = [
   {
     id: 'overview',
+    motion: 'highlight',
     type: 'richText',
     eyebrow: 'Overview',
     title: 'Forged by experience. Driven by innovation.',
@@ -27,6 +24,7 @@ const SECTIONS = [
   },
   {
     id: 'about',
+    motion: 'split',
     type: 'richText',
     eyebrow: 'Who we are',
     title: 'Thirty engineers, six disciplines',
@@ -35,10 +33,32 @@ const SECTIONS = [
         'Vortex is a 30-member interdisciplinary team of students from mechanical, automotive, electrical, electronics, computer science and management backgrounds. Every member contributes directly to design, fabrication, testing, validation and race operations. Every phase of development, from concept and simulation to fabrication, testing and on-track validation, is carried out entirely by the team.',
         'The team grew out of SAE Amrita, the SAEINDIA student chapter at Amritapuri, and its journey includes SAE SUPRA, IIT Kharagpur Kshitij and Formula Hybrid. Beyond racing, Vortex is a platform for applied engineering, hands-on innovation and professional growth, preparing its members for the automotive and mobility industries.',
       ],
+      // Photos open beside the text (split reveal); each group brings its paragraph forward.
+      panels: [
+        {
+          paragraphs: [
+            'Vortex is a 30-member interdisciplinary team of students from mechanical, automotive, electrical, electronics, computer science and management backgrounds. Every member contributes directly to design, fabrication, testing, validation and race operations. Every phase of development, from concept and simulation to fabrication, testing and on-track validation, is carried out entirely by the team.',
+          ],
+          photos: [
+            { src: '/images/team-amritapuri.jpg', alt: 'The formula team with their car at the Amritapuri campus' },
+            { src: '/images/cars/supra-2017.jpg', alt: 'The 2017 SAE SUPRA car' },
+          ],
+        },
+        {
+          paragraphs: [
+            'The team grew out of SAE Amrita, the SAEINDIA student chapter at Amritapuri, and its journey includes SAE SUPRA, IIT Kharagpur Kshitij and Formula Hybrid. Beyond racing, Vortex is a platform for applied engineering, hands-on innovation and professional growth, preparing its members for the automotive and mobility industries.',
+          ],
+          photos: [
+            { src: '/images/cars/formula-hybrid-2019.jpg', alt: 'The 2019 Formula Hybrid car' },
+            { src: '/images/cars/supra-2015.jpg', alt: 'The 2015 SAE SUPRA car' },
+          ],
+        },
+      ],
     },
   },
   {
     id: 'vision',
+    motion: 'stack',
     type: 'list',
     eyebrow: 'Direction',
     title: 'Vision & approach',
@@ -61,11 +81,24 @@ const SECTIONS = [
   },
   {
     id: 'vehicle',
+    motion: 'showcase',
     type: 'specs',
     eyebrow: 'Engineering',
     title: 'The 2027 car',
     content: {
       name: 'Built for the track: SAE SUPRA 2027',
+      // Showcase stage: the 2027 car is still being built, so the photo is the 2019 car and says so.
+      // The cars the 2027 car builds on, one per spec as the stage plays.
+      photos: [
+        { src: '/images/cars/supra-2011.jpg', alt: 'The 2011 SAE SUPRA car', caption: 'SAE SUPRA 2011' },
+        { src: '/images/cars/supra-2012.jpg', alt: 'The 2012 SAE SUPRA car', caption: 'SAE SUPRA 2012' },
+        { src: '/images/cars/supra-2015.jpg', alt: 'The 2015 SAE SUPRA car', caption: 'SAE SUPRA 2015' },
+        { src: '/images/cars/supra-2016.jpg', alt: 'The 2016 SAE SUPRA car', caption: 'SAE SUPRA 2016' },
+        { src: '/images/cars/supra-2017.jpg', alt: 'The 2017 SAE SUPRA car', caption: 'SAE SUPRA 2017' },
+        { src: '/images/cars/formula-hybrid-2019.jpg', alt: 'The 2019 Formula Hybrid car', caption: 'Formula Hybrid 2019' },
+      ],
+      photoCaption: 'Pictured: earlier Vortex cars. The 2027 car is in development.',
+      stat: { label: '0–100 km/h target', prefix: '< ', value: 6, unit: ' s' },
       summary:
         'A high-performance formula-style race car designed to balance speed, reliability and efficiency. Every subsystem is designed to Formula Student regulations and validated through simulation, dyno testing and track testing.',
       specs: [
@@ -80,18 +113,20 @@ const SECTIONS = [
   },
   {
     id: 'projects',
+    motion: 'track',
     type: 'cards',
     eyebrow: 'R&D',
     title: 'Engineering focus',
     content: [
-      { badge: 'Chassis', title: 'Structural optimisation', description: 'Lightweight materials and optimised structures to cut mass without giving up stiffness.' },
-      { badge: 'Dynamics', title: 'Suspension & vehicle dynamics', description: 'Suspension geometry and tuning for high-grip cornering.' },
-      { badge: 'Powertrain', title: 'Efficiency & thermal management', description: 'Getting more usable power from less energy, and keeping it cool.' },
-      { badge: 'Data', title: 'Simulation & validation', description: 'Data-driven design, simulation and on-track validation for every subsystem.' },
+      { badge: 'Chassis', title: 'Structural optimisation', description: 'Lightweight materials and optimised structures to cut mass without giving up stiffness.', image: '/images/cars/supra-2016.jpg', imageAlt: 'The 2016 SAE SUPRA car' },
+      { badge: 'Dynamics', title: 'Suspension & vehicle dynamics', description: 'Suspension geometry and tuning for high-grip cornering.', image: '/images/cars/supra-2012.jpg', imageAlt: 'The 2012 SAE SUPRA car' },
+      { badge: 'Powertrain', title: 'Efficiency & thermal management', description: 'Getting more usable power from less energy, and keeping it cool.', image: '/images/cars/formula-hybrid-2019.jpg', imageAlt: 'The 2019 Formula Hybrid car' },
+      { badge: 'Data', title: 'Simulation & validation', description: 'Data-driven design, simulation and on-track validation for every subsystem.', image: '/images/cars/supra-2011.jpg', imageAlt: 'The 2011 SAE SUPRA car' },
     ],
   },
   {
     id: 'achievements',
+    motion: 'raceline',
     eyebrow: 'Competitions',
     title: 'Track record',
     render: () => (
@@ -188,6 +223,7 @@ const SECTIONS = [
   },
   {
     id: 'team',
+    motion: 'wave',
     type: 'team',
     eyebrow: 'People',
     title: 'Team leadership',
@@ -200,6 +236,7 @@ const SECTIONS = [
   },
   {
     id: 'partner',
+    motion: 'assemble',
     type: 'cards',
     eyebrow: 'Sponsorship',
     title: 'Why partner with Vortex',
@@ -216,16 +253,22 @@ const SECTIONS = [
     id: 'gallery',
     eyebrow: 'Media',
     title: 'Cars through the years',
-    render: () => (
-      <div className="legacy__grid">
-        {CARS.map((season) => (
-          <SeasonCard key={season.year} season={season} details />
-        ))}
-      </div>
-    ),
+    // 3D spiral of the cars, from the varshith_branch PR (the loader change there is left out).
+    render: () => <VortexSpiral />,
   },
   {
     id: 'contact',
+    motion: 'zoom',
+    zoomPhotos: [
+      '/images/cars/supra-2011.jpg',
+      '/images/cars/supra-2016.jpg',
+      '/images/cars/supra-2012.jpg',
+      '/images/cars/formula-hybrid-2019.jpg',
+      '/images/cars/supra-2015.jpg',
+      '/images/cars/supra-2017.jpg',
+    ],
+    zoomBackdrop: { src: '/images/team-amritapuri.jpg', alt: 'The Vortex team with their car at Amritapuri' },
+    zoomLead: 'Fifteen years of student-built race cars, and the 2027 car is next. Follow the build, or talk to us about partnering.',
     eyebrow: 'Contact',
     title: 'Follow the build',
     render: () => (
@@ -244,5 +287,5 @@ const SECTIONS = [
 ]
 
 export default function VortexMotorsports() {
-  return <ClubDetailLayout club={club} sections={SECTIONS} />
+  return <ClubDetailLayout club={club} sections={SECTIONS} motion />
 }

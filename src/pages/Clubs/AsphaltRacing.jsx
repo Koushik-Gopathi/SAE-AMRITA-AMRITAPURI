@@ -1,5 +1,6 @@
 import ClubDetailLayout from '../../components/ClubDetail/ClubDetailLayout.jsx'
 import SeasonCard from '../../components/SeasonCard.jsx'
+import VortexSpiral from '../../components/VortexSpiral/VortexSpiral.jsx'
 import { getClubById } from '../../data/clubs.js'
 import { wix } from '../../data/content.js'
 
@@ -17,9 +18,34 @@ const HERITAGE = [
   },
 ]
 
+// Cards for the 3D "through the years" spiral (same component as the Vortex page).
+// Only one kart season is on record so far; add more cards here as the team shares them.
+const SPIRAL = [
+  {
+    id: 'kart-2014',
+    brand: 'ECOkart 2014',
+    title: 'Snipe · 18th overall',
+    headline: '2014\nECOKART.',
+    layout: 'full',
+    color: '#E3B21B',
+    ink: '#1A1505',
+    fy: 0.5,
+    photo: wix('fde18f_cef06ea86df3465b8ca7281e4d34eb24.jpg', 1280, 800),
+    role: 'Kart: Snipe',
+    channels: 'National ECOkart Championship 2014',
+    year: '2014',
+    stats: [
+      { value: '18th', label: 'Overall' },
+      { value: 'Top 5', label: 'Shortlisted for Best Innovation' },
+    ],
+    caseText: 'Snipe finished 18th overall at the 2014 National ECOkart Championship and was shortlisted in the top 5 for Best Innovation.',
+  },
+]
+
 const SECTIONS = [
   {
     id: 'overview',
+    motion: 'split',
     type: 'richText',
     eyebrow: 'Overview',
     title: 'Go-kart racing at Amritapuri',
@@ -33,6 +59,7 @@ const SECTIONS = [
   },
   {
     id: 'what-we-do',
+    motion: 'stack',
     type: 'list',
     eyebrow: 'Engineering',
     title: 'What the team builds',
@@ -49,16 +76,13 @@ const SECTIONS = [
     id: 'heritage',
     eyebrow: 'Competitions',
     title: 'Kart heritage',
-    render: () => (
-      <div className="legacy__grid">
-        {HERITAGE.map((season) => (
-          <SeasonCard key={season.year} season={season} details />
-        ))}
-      </div>
-    ),
+    // Same 3D spiral as the Vortex "Cars through the years" section.
+    render: () => <VortexSpiral cars={SPIRAL} noun="karts" />,
   },
   {
     id: 'updates',
+    motion: 'zoom',
+    zoomBackdrop: { src: HERITAGE[0].image, alt: 'The 2014 kart, Snipe' },
     type: 'richText',
     eyebrow: 'Team',
     title: 'Team, karts & season updates',
@@ -68,5 +92,5 @@ const SECTIONS = [
 ]
 
 export default function AsphaltRacing() {
-  return <ClubDetailLayout club={club} sections={SECTIONS} />
+  return <ClubDetailLayout club={club} sections={SECTIONS} motion />
 }
