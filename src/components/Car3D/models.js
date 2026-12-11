@@ -35,6 +35,22 @@ export function nextHeroModel() {
   return HERO_MODELS[0]
 }
 
+export const HERO_FOV = 30
+export const HERO_BASE_CAM_POS = [6.5, 2.6, 7.5]
+
+/**
+ * Computes responsive 3/4 F1 hero camera coordinates so the full 6-unit car
+ * stays unclipped inside its container at every viewport aspect ratio.
+ */
+export function computeHeroCamPos(aspect = 1) {
+  const heroScale = Math.max(1.16, 1.36 / Math.max(aspect, 0.45))
+  return [
+    HERO_BASE_CAM_POS[0] * heroScale,
+    HERO_BASE_CAM_POS[1] * heroScale,
+    HERO_BASE_CAM_POS[2] * heroScale,
+  ]
+}
+
 // Chosen once per page load so the loader and home hero share the exact same 3D car.
 let modelThisLoad = null
 export function chooseHeroModel() {

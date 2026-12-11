@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   useGLTF,
   OrbitControls,
@@ -8,7 +8,7 @@ import {
   Lightformer,
 } from '@react-three/drei'
 import * as THREE from 'three'
-import { HERO_MODELS } from './models.js'
+import { HERO_MODELS, HERO_FOV, HERO_BASE_CAM_POS, computeHeroCamPos } from './models.js'
 import { buildDriver, DRIVER_NAME } from './driver.js'
 
 // Renders the realistic 3D F1 car hero model.
@@ -91,9 +91,9 @@ function HeroModel({ config }) {
     boost.current *= 0.97
     const b = boost.current
 
-    // Wheels spin, faster after a click. Axle runs along the wheel's local X axis.
+    // Positive rotation around local +X rolls tyres forward (+Z).
     const speed = 1.5 + b * 25
-    wheels.current.forEach((w) => w.children.forEach((c) => (c.rotation.x -= speed * dt)))
+    wheels.current.forEach((w) => w.children.forEach((c) => (c.rotation.x += speed * dt)))
   })
 
   const onClick = (e) => {
@@ -117,14 +117,38 @@ function HeroModel({ config }) {
   )
 }
 
+/**
+ * Keeps the parked hero camera distance matched to the container aspect ratio so
+ * the full car never clips when auto-rotating or on narrow screens.
+ */
+function ResponsiveCameraRig() {
+  const { camera, size } = useThree()
+
+  useEffect(() => {
+    const aspect = size.width / Math.max(size.height, 1)
+    const [tx, ty, tz] = computeHeroCamPos(aspect)
+    const targetDist = Math.hypot(tx, ty, tz)
+    const curDist = camera.position.length()
+    if (curDist > 0.001) {
+      camera.position.multiplyScalar(targetDist / curDist)
+    } else {
+      camera.position.set(tx, ty, tz)
+    }
+    camera.updateProjectionMatrix()
+  }, [camera, size.width, size.height])
+
+  return null
+}
+
 export default function Car3D({ model = HERO_MODELS[0], active = true }) {
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [6.5, 2.6, 7.5], fov: 30 }}
+      camera={{ position: HERO_BASE_CAM_POS, fov: HERO_FOV }}
       gl={{ alpha: true, antialias: true }}
     >
+      <ResponsiveCameraRig />
       <Suspense fallback={null}>
         <Environment resolution={256}>
           <Lightformer form="rect" intensity={2.2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation={[Math.PI / 2, 0, 0]} />

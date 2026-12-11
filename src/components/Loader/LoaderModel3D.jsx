@@ -3,9 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { buildDriver, DRIVER_NAME } from '../Car3D/driver.js'
-
-const HERO_FOV = 30
-const HERO_CAM_POS = [6.5, 2.6, 7.5]
+import { HERO_FOV, computeHeroCamPos } from '../Car3D/models.js'
 
 const R_DONUT = 6.8
 const R_FINAL = 3.5
@@ -26,6 +24,8 @@ const smootherstep = (t) => {
   return x * x * x * (x * (x * 6 - 15) + 10)
 }
 const lerp = (a, b, t) => a + (b - a) * t
+const normalizeAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+const lerpAngle = (a, b, t) => a + normalizeAngle(b - a) * t
 
 function quadBezier(p0, p1, p2, t) {
   const mt = 1 - t
@@ -65,16 +65,27 @@ function buildTrackLUT(hasHeroTarget) {
       return [R_DONUT * Math.cos(theta), R_DONUT * Math.sin(theta)]
     }
     if (u < 0.68) {
-      // Sweep smoothly out to the right side of the screen (C1 tangent from donut)
       const t = (u - 0.48) / 0.20
-      return cubicBezier([0, R_DONUT], [6.8, R_DONUT], [11.2, 2.8], [10.2, -3.2], t)
+      if (hasHeroTarget) {
+        // Sweep smoothly out to the right side of the screen (C1 tangent from donut)
+        return cubicBezier([0, R_DONUT], [6.8, R_DONUT], [11.2, 2.8], [10.2, -3.2], t)
+      }
+      // Club pages: sweep smoothly out to the right screen edge (C1 tangent from donut)
+      return cubicBezier([0, R_DONUT], [6.2, R_DONUT], [11.0, 2.4], [10.2, -2.5], t)
     }
-    // Curve continuously back in from the right side onto the main page hero
-    const t = (u - 0.68) / 0.32
     if (hasHeroTarget) {
+      const t = (u - 0.68) / 0.32
+      // Curve continuously back in from the right side onto the main page hero
       return cubicBezier([10.2, -3.2], [9.3, -8.6], [0, -5.2], [0, 0], t)
     }
-    return cubicBezier([10.2, -3.2], [8.5, -7.2], [0, 2], [0, 24], t)
+    if (u < 0.85) {
+      const t = (u - 0.68) / 0.17
+      // Club pages: curve back from the right screen edge and turn down-left across center
+      return cubicBezier([10.2, -2.5], [9.4, -7.4], [0.6, -4.4], [-0.4, 0.4], t)
+    }
+    const t = (u - 0.85) / 0.15
+    // Club pages: drive continuously down into the bottom-left corner without stopping
+    return cubicBezier([-0.4, 0.4], [-1.4, 5.2], [-2.5, 8.6], [-3.8, 12.2], t)
   }
 
   let donutStartDist = 0
@@ -117,7 +128,10 @@ function buildTrackLUT(hasHeroTarget) {
         v = 1.05 * 0.5 * (1 + Math.cos(Math.PI * b))
       }
     } else {
-      v = 1.12
+      v =
+        p < 0.64
+          ? 1.05 + 0.16 * Math.sin(clamp01((p - 0.36) / 0.28) * Math.PI)
+          : lerp(1.05, 1.38, smoothstep((p - 0.64) / 0.36))
     }
     speedByP[i] = v
     if (i > 0) {
@@ -147,6 +161,7 @@ function buildTrackLUT(hasHeroTarget) {
   const dStart = donutStartDist / totalLen
   const dEnd = donutEndDist / totalLen
   const eEnd = rightTurnEndDist / totalLen
+  const halfWheelbaseS = 2.2 / totalLen
 
   return {
     evaluate(p) {
@@ -160,35 +175,46 @@ function buildTrackLUT(hasHeroTarget) {
       const instSpeed = lerp(speedByP[i0], speedByP[i1], frac)
       const pos = sampleAtNormDist(s)
 
-      let yaw = 0
-      if (hasHeroTarget && s > 0.996) {
-        yaw = 0
-      } else {
-        const eps = 0.0025
-        const ahead = sampleAtNormDist(Math.min(s + eps, 1))
-        const behind = sampleAtNormDist(Math.max(s - eps, 0))
-        yaw = Math.atan2(ahead[0] - behind[0], ahead[1] - behind[1])
+      // Match the smooth circular turning feel across the hero U-turn by sampling
+      // front/rear axle positions along the curve rather than a sharp hairpin point.
+      const eps = hasHeroTarget
+        ? lerp(0.004, halfWheelbaseS, smoothstep((s - 0.62) / 0.18))
+        : 0.0025
+      const ahead = sampleAtNormDist(Math.min(s + eps, 1))
+      const behind = sampleAtNormDist(Math.max(s - eps, 0))
+      let yaw = Math.atan2(ahead[0] - behind[0], ahead[1] - behind[1])
+      if (hasHeroTarget && s > 0.975) {
+        // Ease smoothly into parked +Z grid heading without snapping
+        yaw = lerpAngle(yaw, 0, smoothstep((s - 0.975) / 0.025))
       }
+
+      // Sample curvature over a slightly wider window for smooth front-wheel steering & body roll
+      const cEps = 0.014
+      const cAhead = sampleAtNormDist(Math.min(s + cEps, 1))
+      const cBehind = sampleAtNormDist(Math.max(s - cEps, 0))
+      const yawFwd = Math.atan2(cAhead[0] - pos[0], cAhead[1] - pos[1])
+      const yawBack = Math.atan2(pos[0] - cBehind[0], pos[1] - cBehind[1])
+      const dYaw = s > 0.02 && s < 0.985 ? normalizeAngle(yawFwd - yawBack) : 0
+      const steerFade = hasHeroTarget ? 1 - smoothstep((s - 0.93) / 0.06) : 1
+      const steer = Math.max(-0.32, Math.min(0.32, dYaw * 2.2)) * steerFade
 
       const loopT = clamp01((s - dStart) / Math.max(dEnd - dStart, 0.001))
       const inDonut = s >= dStart && s <= dEnd
-      const inExit = s > dEnd && s <= eEnd
+      const inContinue = s > dEnd && s <= eEnd
 
       let drift = 0
       if (inDonut) {
         drift = smoothstep(loopT / 0.14)
-      } else if (inExit) {
+      } else if (inContinue) {
         const exT = (s - dEnd) / Math.max(eEnd - dEnd, 0.001)
         drift = 1 - smoothstep(exT / 0.55)
       }
 
-      const wobble = Math.sin(p * 44) * 0.035 * drift
-      const driftRad = ((34 * Math.PI) / 180) * drift + wobble
-
       return {
         x: pos[0],
         z: pos[1],
-        yaw: yaw + driftRad,
+        yaw,
+        steer,
         drift,
         speed: instSpeed,
         loopT,
@@ -218,6 +244,36 @@ function createGlowTexture(colorHex) {
   grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, 256, 256)
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+/**
+ * Soft under-chassis + tyre contact footprint anchored at y = groundY so all four
+ * wheels remain visually planted on the road throughout every corner.
+ */
+function createCarContactShadowTexture() {
+  const w = 128
+  const h = 256
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+
+  ctx.save()
+  ctx.translate(w / 2, h / 2)
+  ctx.scale(1, 2.05)
+  const core = ctx.createRadialGradient(0, 0, 8, 0, 0, 56)
+  core.addColorStop(0, 'rgba(0, 0, 0, 0.72)')
+  core.addColorStop(0.55, 'rgba(0, 0, 0, 0.36)')
+  core.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = core
+  ctx.beginPath()
+  ctx.arc(0, 0, 56, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
+
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   return tex
@@ -273,11 +329,17 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
   const rootRef = useRef(null)
   const chassisRef = useRef(null)
   const wheelsRef = useRef([])
+  const frontWheelsRef = useRef([])
   const shadowWrapRef = useRef(null)
   const liveShadowMatRef = useRef(null)
+  const prevPosRef = useRef(null)
+  const wheelAngleRef = useRef(0)
+  const smoothSteerRef = useRef(0)
+  const smoothYawRef = useRef(null)
 
   const ambientRef = useRef(null)
   const floorMatRef = useRef(null)
+  const carShadowMatRef = useRef(null)
   const markGeosRef = useRef([])
   const markMatsRef = useRef([])
   const puffMeshesRef = useRef([])
@@ -363,7 +425,7 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
 
   const groundY = -modelSize.y / 2
 
-  const { glowTexture, markGeos, markColor, puffColor, markSegments } = useMemo(() => {
+  const { glowTexture, carShadowTexture, markGeos, markColor, puffColor, markSegments } = useMemo(() => {
     const floorHex = readThemeColor('--loader-floor', '#141418')
     const marksHex = readThemeColor('--loader-marks', '#26262B')
     const isLight = document.documentElement.getAttribute('data-theme') === 'light'
@@ -374,6 +436,7 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
 
     return {
       glowTexture: createGlowTexture(floorHex),
+      carShadowTexture: createCarContactShadowTexture(),
       markGeos: radii.map((r) => buildRingStripGeometry(r, 0.17, segs)),
       markColor: marksHex,
       puffColor: puffHex,
@@ -385,12 +448,18 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     markGeosRef.current = markGeos
     return () => {
       glowTexture.dispose()
+      carShadowTexture.dispose()
       markGeos.forEach((g) => g.dispose())
     }
-  }, [glowTexture, markGeos])
+  }, [glowTexture, carShadowTexture, markGeos])
 
   useEffect(() => {
-    wheelsRef.current = (model.wheels || []).map((name) => clonedScene.getObjectByName(name)).filter(Boolean)
+    const names = model.wheels || []
+    wheelsRef.current = names.map((name) => clonedScene.getObjectByName(name)).filter(Boolean)
+    frontWheelsRef.current = names
+      .filter((name) => name.endsWith('_LF') || name.endsWith('_RF'))
+      .map((name) => clonedScene.getObjectByName(name))
+      .filter(Boolean)
     onReady?.()
   }, [clonedScene, model, onReady])
 
@@ -398,21 +467,45 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     const p = progress.get()
     const motion = track.evaluate(p)
 
-    // 1. Update car transform + realistic body roll & brake pitch
+    // True tyre rolling matched to actual world distance traveled (radius = 0.36 * scale).
+    const tyreRadius = 0.36 * scale
+    const stepDist = prevPosRef.current
+      ? Math.hypot(motion.x - prevPosRef.current.x, motion.z - prevPosRef.current.z)
+      : 0
+    prevPosRef.current = { x: motion.x, z: motion.z }
+    wheelAngleRef.current += Math.min(stepDist, dt * 65) / Math.max(tyreRadius, 0.1)
+
+    // Smooth steering & continuous shortest-angle yaw alignment along the road.
+    const smoothRate = 1 - Math.exp(-14 * Math.max(dt, 0.001))
+    const yawRate = 1 - Math.exp(-18 * Math.max(dt, 0.001))
+    smoothSteerRef.current = lerp(smoothSteerRef.current, motion.steer, smoothRate)
+    if (smoothYawRef.current === null || reducedMotion || p <= 0.01) {
+      smoothYawRef.current = motion.yaw
+    } else {
+      smoothYawRef.current = lerpAngle(smoothYawRef.current, motion.yaw, yawRate)
+    }
+
+    // 1. Update car transform smoothly aligned with the road with zero floating/tilting.
     if (rootRef.current) {
       rootRef.current.position.set(motion.x, 0, motion.z)
-      rootRef.current.rotation.y = motion.yaw
+      rootRef.current.rotation.y = smoothYawRef.current
     }
 
     if (chassisRef.current) {
-      const brakeCurve = Math.sin(clamp01((p - 0.68) / 0.30) * Math.PI)
-      chassisRef.current.rotation.z = -0.05 * motion.drift
-      chassisRef.current.rotation.x = 0.032 * brakeCurve
+      chassisRef.current.rotation.z = 0
+      chassisRef.current.rotation.x = 0
+      chassisRef.current.position.y = 0
     }
 
-    // 2. Smooth wheel spin slowing into hero idle spin
-    const wheelSpeed = lerp(1.5, 20, clamp01(motion.speed / 1.15))
-    wheelsRef.current.forEach((w) => w.children.forEach((c) => (c.rotation.x -= wheelSpeed * dt)))
+    // 2. Wheels roll forward in exact sync with speed & front tyres steer into corners.
+    wheelsRef.current.forEach((w) =>
+      w.children.forEach((c) => {
+        c.rotation.x = wheelAngleRef.current
+      }),
+    )
+    frontWheelsRef.current.forEach((w) => {
+      w.rotation.y = smoothSteerRef.current
+    })
 
     // 3. Subtle aerodynamic speed streaks behind the car
     const streakAlpha =
@@ -433,52 +526,75 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
       mesh.material.opacity = streakAlpha * (s.isRed ? 0.3 : 0.16) * (1 - travel / 6.5)
     }
 
-    // 4. Dramatic angled helicopter shot -> low 3/4 F1 hero perspective
+    // 4. Consistent-size camera framing across donut -> screen-space right U-turn -> 3/4 park
     const aspect = size.width / Math.max(size.height, 1)
-    const fovKick = reducedMotion ? 0 : 4.0 * Math.sin(clamp01((p - 0.38) / 0.58) * Math.PI)
-    camera.fov = HERO_FOV + fovKick
+    camera.fov = HERO_FOV
 
     const tanHalfFov = Math.tan((HERO_FOV * Math.PI) / 360)
-    const minYForV = 8.4 / tanHalfFov
-    const minYForH = 10.6 / (tanHalfFov * Math.max(aspect, 0.35))
-    const topCamY = Math.max(25, minYForV, minYForH)
+    const minYForV = 9.6 / tanHalfFov
+    const minYForH = 11.8 / (tanHalfFov * Math.max(aspect, 0.35))
+    const topCamY = Math.max(28, minYForV, minYForH)
     const topCamZ = topCamY * 0.45
 
-    const camT = smootherstep((p - 0.42) / 0.52)
-    const camYEase = smootherstep(camT)
-
-    camera.position.set(
-      lerp(0, HERO_CAM_POS[0], camT),
-      lerp(topCamY, HERO_CAM_POS[1], camYEase),
-      lerp(topCamZ, HERO_CAM_POS[2], camT),
-    )
-
-    const lookLead = Math.sin(camT * Math.PI) * 0.16
-    lookTarget.set(motion.x * lookLead, 0, motion.z * lookLead)
-    camera.lookAt(lookTarget)
-
-    // 5. Shift framing smoothly from full-screen center -> .home__model
     const targetEl = hasHeroTarget ? document.querySelector('.home__model') : null
     const rect = targetEl ? targetEl.getBoundingClientRect() : null
-    const boxT = rect && rect.width > 0 && rect.height > 0 ? smootherstep((p - 0.48) / 0.48) : 0
+    const rectAspect =
+      rect && rect.width > 0 && rect.height > 0 ? rect.width / Math.max(rect.height, 1) : aspect
 
-    if (boxT > 0 && rect) {
-      const curW = lerp(size.width, rect.width, boxT)
-      const curH = lerp(size.height, rect.height, boxT)
-      const curCX = lerp(size.width / 2, rect.left + rect.width / 2, boxT)
-      const curCY = lerp(size.height / 2, rect.top + rect.height / 2, boxT)
-      const curLeft = curCX - curW / 2
-      const curTop = curCY - curH / 2
+    const camT = smootherstep((p - 0.56) / 0.42)
+    const camYEase = hasHeroTarget ? smoothstep(camT) : smootherstep(camT)
 
-      camera.aspect = curW / curH
-      camera.setViewOffset(curW, curH, -curLeft, -curTop, size.width, size.height)
+    if (hasHeroTarget) {
+      const endCam = computeHeroCamPos(rectAspect)
+      const lookLead =
+        0.32 * smootherstep((p - 0.54) / 0.16) * (1 - smootherstep((p - 0.80) / 0.18))
+
+      // Steady camera descent (without chasing horizontally) lets the car's full 3D turn
+      // read just as smoothly as the donut while staying inside screen bounds.
+      camera.position.set(
+        lerp(0, endCam[0], camT),
+        lerp(topCamY, endCam[1], camYEase),
+        lerp(topCamZ, endCam[2], camT),
+      )
+
+      lookTarget.set(motion.x * lookLead, 0, motion.z * lookLead)
+      camera.lookAt(lookTarget)
+
+      const boxT = rect && rect.width > 0 && rect.height > 0 ? smootherstep((p - 0.74) / 0.25) : 0
+      if (boxT > 0 && rect) {
+        const curW = lerp(size.width, rect.width, boxT)
+        const curH = lerp(size.height, rect.height, boxT)
+        const curCX = lerp(size.width / 2, rect.left + rect.width / 2, boxT)
+        const curCY = lerp(size.height / 2, rect.top + rect.height / 2, boxT)
+        const curLeft = curCX - curW / 2
+        const curTop = curCY - curH / 2
+
+        camera.aspect = curW / curH
+        camera.setViewOffset(curW, curH, -curLeft, -curTop, size.width, size.height)
+      } else {
+        camera.aspect = aspect
+        camera.clearViewOffset()
+      }
     } else {
+      const pan = smootherstep((p - 0.48) / 0.18) * (1 - smootherstep((p - 0.78) / 0.21))
+      const hScale = Math.max(1.0, 1.72 / Math.max(aspect, 0.45))
+      const endCam = [1.8, 5.2 * hScale, 17.6 * hScale]
+
+      camera.position.set(
+        lerp(0, endCam[0], camT) + motion.x * (0.28 * pan),
+        lerp(topCamY, endCam[1], camYEase),
+        lerp(topCamZ, endCam[2], camT) + motion.z * (0.48 * pan),
+      )
+
+      lookTarget.set(motion.x * (0.36 * pan), 0, motion.z * (0.36 * pan))
+      camera.lookAt(lookTarget)
+
       camera.aspect = aspect
       camera.clearViewOffset()
     }
     camera.updateProjectionMatrix()
 
-    // 6. Ground marks, glow, live shadow, and handoff ContactShadows
+    // 5. Ground marks, glow, car contact shadow, and handoff ContactShadows
     const groundFade = 1 - smoothstep((p - 0.50) / 0.24)
     if (ambientRef.current) {
       ambientRef.current.intensity = 0.28 * (1 - camT)
@@ -492,11 +608,19 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     const drawCount = Math.floor(motion.loopT * markSegments) * 6
     markGeosRef.current.forEach((geo) => geo.setDrawRange(0, drawCount))
 
+    if (carShadowMatRef.current) {
+      carShadowMatRef.current.opacity = hasHeroTarget
+        ? 0.48 * (1 - smoothstep((p - 0.88) / 0.11))
+        : 0.48
+    }
     if (liveShadowMatRef.current) {
-      liveShadowMatRef.current.opacity = 0.34 * (1 - smoothstep((p - 0.72) / 0.20))
+      const shadowFade = hasHeroTarget
+        ? 1 - smoothstep((p - 0.86) / 0.12)
+        : 1 - smoothstep((p - 0.72) / 0.20)
+      liveShadowMatRef.current.opacity = 0.34 * shadowFade
     }
     if (shadowWrapRef.current) {
-      shadowWrapRef.current.visible = p > 0.70 && hasHeroTarget
+      shadowWrapRef.current.visible = hasHeroTarget && p > 0.86
     }
 
     // 7. 3D tyre smoke puffs during drift
@@ -596,8 +720,19 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
         ))}
       </group>
 
-      {/* Moving realistic F1 car + aerodynamic speed streaks */}
+      {/* Moving realistic F1 car + anchored road contact shadow + speed streaks */}
       <group ref={rootRef} position={[-26, 0, 16]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, groundY + 0.004, 0]}>
+          <planeGeometry args={[2.6, 6.0]} />
+          <meshBasicMaterial
+            ref={carShadowMatRef}
+            map={carShadowTexture}
+            transparent
+            opacity={0.48}
+            depthWrite={false}
+          />
+        </mesh>
+
         <group ref={chassisRef}>
           <primitive object={clonedScene} scale={scale} position={offset} />
         </group>
@@ -650,10 +785,10 @@ export default function LoaderModel3D({ vehicle, progress, hasHeroTarget, onRead
           intensity={1.35}
           castShadow
           shadow-mapSize={[1024, 1024]}
-          shadow-camera-left={-14}
-          shadow-camera-right={14}
-          shadow-camera-top={14}
-          shadow-camera-bottom={-14}
+          shadow-camera-left={-18}
+          shadow-camera-right={18}
+          shadow-camera-top={18}
+          shadow-camera-bottom={-18}
         />
         <Suspense fallback={null}>
           <StageContent
