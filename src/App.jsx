@@ -59,8 +59,8 @@ function NotFoundPage() {
   )
 }
 
-function AppContent({ ready, revealed }) {
-  const { pathname } = useRouter()
+function AppContent({ ready }) {
+  const { pathname, leaving, navCount } = useRouter()
 
   useEffect(() => {
     document.title = ROUTE_TITLES[pathname] || 'SAE Amritapuri'
@@ -68,7 +68,7 @@ function AppContent({ ready, revealed }) {
 
   let page = null
   if (pathname === '/') {
-    page = <Home ready={ready} revealed={revealed} />
+    page = <Home ready={ready} />
   } else if (pathname === '/clubs/vortex-motorsports') {
     page = <VortexMotorsports />
   } else if (pathname === '/clubs/asphalt-racing') {
@@ -81,16 +81,22 @@ function AppContent({ ready, revealed }) {
 
   return (
     <>
-      <Nav ready={revealed} />
-      {page}
+      {/* thin red bar across the top that sweeps once per page change */}
+      {navCount > 0 && <div key={navCount} className="route-bar" aria-hidden="true" />}
+      <Nav ready={ready} />
+      {/* keyed by page, so each new page mounts fresh and fades in (see .route-view in index.css) */}
+      <div key={pathname} className={`route-view${leaving ? ' route-view--leaving' : ''}`}>
+        {page}
+      </div>
       <ThemeToggle ready={ready} />
     </>
   )
 }
 
+// The intro animation plays on every page load (including refresh). Moving between pages
+// inside the site doesn't reload, so it doesn't replay then.
 export default function App() {
   const [loading, setLoading] = useState(true)
-  const [revealed, setRevealed] = useState(false)
 
   // No scrolling the page underneath while the loader is playing.
   useEffect(() => {
@@ -100,16 +106,12 @@ export default function App() {
   return (
     <ThemeProvider>
       <RouterProvider>
-        <AppContent ready={!loading} revealed={revealed} />
+        <AppContent ready={!loading} />
         <AnimatePresence>
           {loading && (
             <Loader
               key="loader"
-              onReveal={() => setRevealed(true)}
-              onDone={() => {
-                setRevealed(true)
-                setLoading(false)
-              }}
+              onDone={() => setLoading(false)}
             />
           )}
         </AnimatePresence>

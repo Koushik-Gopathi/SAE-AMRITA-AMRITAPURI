@@ -1,13 +1,20 @@
-import { useGLTF } from '@react-three/drei'
-
 /**
- * 3D model for the loader and home hero (F1 race car).
+ * 3D models for the home hero. Visitors flip through them with the
+ * previous / next buttons, in this order. Add a model here (file in
+ * /public/models) to add it to the hero.
  *
- * size  length of the model's longest side in scene units
+ * name     shown under the model, next to the previous / next buttons
+ * size     length of the model's longest side (or `fitAxis`) in scene units
+ * click    what a click does: 'livery' (rev + repaint), 'wheelie', 'launch'
+ *
+ * Credits (see public/models/CREDITS.md):
+ *   sport-bike.glb  "Red Sport Bike Motorcycle", Mint.gg, CC0
+ *   launch-rocket.glb  "Rocket With Side Boosters", Mint.gg, CC0
  */
 export const HERO_MODELS = [
   {
     id: 'f1',
+    name: 'Formula car',
     url: '/models/f1.glb',
     size: 6,
     click: 'livery',
@@ -29,36 +36,24 @@ export const HERO_MODELS = [
       { primary: '#172033', secondary: '#d90000', accent: '#f5f5f5' },
     ],
   },
+  {
+    id: 'bike',
+    name: 'Sport bike',
+    url: '/models/sport-bike.glb',
+    size: 4.6,
+    click: 'wheelie',
+    hint: 'Drag to rotate · Click to pull a wheelie',
+  },
+  {
+    id: 'rocket',
+    name: 'Rocket',
+    url: '/models/launch-rocket.glb',
+    size: 4.4,
+    fitAxis: 'y',
+    click: 'launch',
+    hint: 'Drag to rotate · Click to launch',
+    // "SAE" painted on the white upper stage (model units: that stage is a
+    // cylinder of radius ~0.121 between y 0.45 and 0.75), on both sides.
+    lettering: { text: 'SAE', color: '#d90000', y: 0.6, radius: 0.1245, height: 0.12, arc: 1.9, sides: 2 },
+  },
 ]
-
-export function nextHeroModel() {
-  return HERO_MODELS[0]
-}
-
-export const HERO_FOV = 30
-export const HERO_BASE_CAM_POS = [6.5, 2.6, 7.5]
-
-/**
- * Computes responsive 3/4 F1 hero camera coordinates so the full 6-unit car
- * stays unclipped inside its container at every viewport aspect ratio.
- */
-export function computeHeroCamPos(aspect = 1) {
-  const heroScale = Math.max(1.16, 1.36 / Math.max(aspect, 0.45))
-  return [
-    HERO_BASE_CAM_POS[0] * heroScale,
-    HERO_BASE_CAM_POS[1] * heroScale,
-    HERO_BASE_CAM_POS[2] * heroScale,
-  ]
-}
-
-// Chosen once per page load so the loader and home hero share the exact same 3D car.
-let modelThisLoad = null
-export function chooseHeroModel() {
-  if (!modelThisLoad) {
-    modelThisLoad = HERO_MODELS[0]
-    if (modelThisLoad?.url) {
-      useGLTF.preload(modelThisLoad.url)
-    }
-  }
-  return modelThisLoad
-}

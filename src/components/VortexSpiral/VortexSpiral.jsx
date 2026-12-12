@@ -2,11 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useTheme } from '../../context/ThemeContext.jsx'
 import { scrollToY } from '../../utils/smoothScroll.js'
-import { VORTEX_CARS } from './vortexData.js'
+import { VORTEX_CARS as DEFAULT_CARS } from './vortexData.js'
 import { drawCardCanvas, loadCardImage } from './cardArt.js'
 import './VortexSpiral.css'
 
-const N = VORTEX_CARS.length
 const CARD_W = 2.5
 const CARD_H = 1.5625
 const W_SEGS = 40
@@ -194,7 +193,11 @@ function AnimatedStat({ valueStr, active }) {
   return <div className="vx__stat-val">{display}</div>
 }
 
-export default function VortexSpiral({ id }) {
+// `cars` is the list of vehicles to show (defaults to the Vortex formula cars); `noun` names
+// them in labels for screen readers ('cars', 'vehicles', 'karts').
+export default function VortexSpiral({ id, cars = DEFAULT_CARS, noun = 'cars' }) {
+  const VORTEX_CARS = cars
+  const N = cars.length
   const { theme } = useTheme()
   const isLight = theme === 'light'
 
@@ -274,8 +277,8 @@ export default function VortexSpiral({ id }) {
     const scrollTop = window.scrollY || window.pageYOffset
     const mainTop = scrollTop + rect.top
     const maxScroll = Math.max(1, mainEl.offsetHeight - pinEl.offsetHeight)
-    const targetY = mainTop + (clamp(idx, 0, N - 1) / (N - 1)) * maxScroll
-    scrollToY(targetY, { immediate: instant })
+    const targetY = mainTop + (clamp(idx, 0, N - 1) / Math.max(1, N - 1)) * maxScroll
+    scrollToY(targetY, { immediate: instant, duration: 0.7 })
   }, [])
 
   const openCase = useCallback(
@@ -751,7 +754,7 @@ export default function VortexSpiral({ id }) {
 
       // Update progress bar directly on DOM
       if (barFillRef.current) {
-        const frac = clamp(sim.disp / (N - 1), 0, 1)
+        const frac = clamp(sim.disp / Math.max(1, N - 1), 0, 1)
         barFillRef.current.style.transform = stageW <= 760 ? `scaleX(${frac})` : `scaleY(${frac})`
       }
 
@@ -868,7 +871,7 @@ export default function VortexSpiral({ id }) {
 
         // Spiral slot
         let X = (((j - sim.disp) % N) + N) % N
-        if (X > N - 1.2) X -= N
+        if (N > 1 && X > N - 1.2) X -= N
 
         const U = rig.theta0 + rig.dir * X * rig.step * (1 - sim.warp * 0.06) + sim.spin
         const z = rig.z0 - X * rig.dz * (1 + sim.warp * 0.2)
@@ -1003,7 +1006,7 @@ export default function VortexSpiral({ id }) {
       className={`vx ${openIndex !== null ? 'is-open' : ''} ${indexOpen ? 'is-index' : ''}`}
       data-theme={theme}
       style={{ '--n': N }}
-      aria-label="Cars through the years — Motorsport showcase"
+      aria-label={`${noun[0].toUpperCase()}${noun.slice(1)} through the years`}
     >
       <div ref={pinRef} className="vx__pin">
         {/* 1. 3D Stage */}
@@ -1013,7 +1016,7 @@ export default function VortexSpiral({ id }) {
           tabIndex={0}
           role="group"
           aria-roledescription="carousel"
-          aria-label="6 cars. Scroll or use the arrow keys to move through them, Enter to open the one in front."
+          aria-label={`${N} ${noun}. Scroll or use the arrow keys to move through them, Enter to open the one in front.`}
           onKeyDown={handleStageKeyDown}
         >
           {!webglFailed ? (
@@ -1037,7 +1040,7 @@ export default function VortexSpiral({ id }) {
 
         {/* 2. Top controls */}
         <header className="vx__bar">
-          <nav className="vx__nav" aria-label="Vortex showcase controls">
+          <nav className="vx__nav" aria-label="Showcase controls">
             <button
               type="button"
               className="vx__pill"
@@ -1168,7 +1171,7 @@ export default function VortexSpiral({ id }) {
                 </p>
 
                 <div className="vx__panel-item vx__case-stats" style={{ '--i': 4 }}>
-                  {activeCase.stats.map((st, idx) => (
+                  {(activeCase.stats || []).map((st, idx) => (
                     <div key={idx}>
                       <AnimatedStat valueStr={st.value} active={openIndex !== null} />
                       <div className="vx__stat-lbl">{st.label}</div>
@@ -1181,14 +1184,18 @@ export default function VortexSpiral({ id }) {
                     <dt>Role</dt>
                     <dd>{activeCase.role}</dd>
                   </div>
-                  <div className="vx__spec-row">
-                    <dt>Chassis</dt>
-                    <dd>{activeCase.specs.chassis}</dd>
-                  </div>
-                  <div className="vx__spec-row">
-                    <dt>Powertrain</dt>
-                    <dd>{activeCase.specs.powertrain}</dd>
-                  </div>
+                  {activeCase.specs?.chassis && (
+                    <div className="vx__spec-row">
+                      <dt>Chassis</dt>
+                      <dd>{activeCase.specs.chassis}</dd>
+                    </div>
+                  )}
+                  {activeCase.specs?.powertrain && (
+                    <div className="vx__spec-row">
+                      <dt>Powertrain</dt>
+                      <dd>{activeCase.specs.powertrain}</dd>
+                    </div>
+                  )}
                 </dl>
 
                 <div className="vx__panel-item vx__case-actions" style={{ '--i': 6 }}>
@@ -1202,7 +1209,7 @@ export default function VortexSpiral({ id }) {
                   <button
                     type="button"
                     className="vx__case-nav-btn"
-                    aria-label="Previous car"
+                    aria-label="Previous"
                     onClick={() => openCase((openIndex - 1 + N) % N)}
                   >
                     ←
@@ -1211,7 +1218,7 @@ export default function VortexSpiral({ id }) {
                   <button
                     type="button"
                     className="vx__case-nav-btn"
-                    aria-label="Next car"
+                    aria-label="Next"
                     onClick={() => openCase((openIndex + 1) % N)}
                   >
                     →
@@ -1235,7 +1242,7 @@ export default function VortexSpiral({ id }) {
         <div
           className={`vx__index ${indexOpen ? 'is-open' : ''}`}
           role="dialog"
-          aria-label={`Index of ${N} cars`}
+          aria-label={`Index of ${N} ${noun}`}
           aria-hidden={!indexOpen}
           onClick={(e) => {
             if (e.target === e.currentTarget) setIndexOpen(false)

@@ -1,85 +1,68 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
 import {
   useGLTF,
   OrbitControls,
   ContactShadows,
   Environment,
   Lightformer,
+  Center
 } from '@react-three/drei'
 import * as THREE from 'three'
-import { HERO_MODELS, HERO_FOV, HERO_BASE_CAM_POS, computeHeroCamPos } from './models.js'
-import { buildDriver, DRIVER_NAME } from './driver.js'
+import { HERO_MODELS } from './models.js'
 
-// Renders the realistic 3D F1 car hero model.
+// The first model loads straight away; the others download quietly a few seconds
+// later, so they don't compete with the first page load but switching is still instant.
+useGLTF.preload(HERO_MODELS[0].url)
+if (typeof window !== 'undefined') {
+  const later = () => HERO_MODELS.slice(1).forEach((m) => useGLTF.preload(m.url))
+  window.setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(later) : later()), 3000)
+}
+import { buildDriver, DRIVER_NAME } from './driver.js'
+import { buildLettering, LETTERING_NAME } from './lettering.js'
+
+// Renders one hero model (F1 car, bike or rocket — see models.js).
+// Every model is scaled to its configured size so they all fill the hero the same way.
 function HeroModel({ config }) {
   const { scene } = useGLTF(config.url)
   const [livery, setLivery] = useState(0)
   const boost = useRef(0)
   const wheels = useRef([])
   const paints = useRef({})
+  const motion = useRef(null)
+  const appear = useRef(null)
+  const appearT = useRef(0)
 
-  const { clonedScene, scale, offset, size } = useMemo(() => {
-    const copy = scene.clone(true)
-    const rawBox = new THREE.Box3().setFromObject(copy)
-    const rawDims = rawBox.getSize(new THREE.Vector3())
-    const fit = config.fitAxis ? rawDims[config.fitAxis] : Math.max(rawDims.x, rawDims.y, rawDims.z)
-    const s = config.size / (fit || 1)
+  const { scale, size } = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(scene)
+    const dims = box.getSize(new THREE.Vector3())
+    const fit = config.fitAxis ? dims[config.fitAxis] : Math.max(dims.x, dims.y, dims.z)
+    const s = config.size / fit
+    return { scale: s, size: dims.multiplyScalar(s) }
+  }, [scene, config])
 
-    const slotByName = Object.fromEntries(
-      Object.entries(config.paintMaterials || {}).map(([slot, name]) => [name, slot]),
-    )
-    const paintMap = {}
-    copy.traverse((o) => {
+  useEffect(() => {
+    wheels.current = (config.wheels || []).map((n) => scene.getObjectByName(n)).filter(Boolean)
+
+    // Paint: one shared material per paint slot, so every body part that uses
+    // it (body, wings, …) changes colour together.
+    const slotByName = Object.fromEntries(Object.entries(config.paintMaterials || {}).map(([slot, name]) => [name, slot]))
+    paints.current = {}
+    scene.traverse((o) => {
       if (!o.isMesh) return
-      o.castShadow = true
       const mats = Array.isArray(o.material) ? o.material : [o.material]
       mats.forEach((m, i) => {
         const slot = slotByName[m.name]
         if (!slot) return
-        if (!paintMap[slot]) paintMap[slot] = m.clone()
-        if (Array.isArray(o.material)) o.material[i] = paintMap[slot]
-        else o.material = paintMap[slot]
+        if (!paints.current[slot]) paints.current[slot] = m.clone()
+        if (Array.isArray(o.material)) o.material[i] = paints.current[slot]
+        else o.material = paints.current[slot]
       })
     })
 
-    if (config.driver && !copy.getObjectByName(DRIVER_NAME)) {
-      copy.add(buildDriver())
-    }
-
-    const defaultLivery = config.liveries?.[0]
-    if (defaultLivery) {
-      Object.entries(defaultLivery).forEach(([slot, colour]) => paintMap[slot]?.color.set(colour))
-    }
-
-    const finalBox = new THREE.Box3().setFromObject(copy)
-    const center = finalBox.getCenter(new THREE.Vector3())
-    const finalDims = finalBox.getSize(new THREE.Vector3())
-
-    return {
-      clonedScene: copy,
-      scale: s,
-      offset: [-center.x * s, -center.y * s, -center.z * s],
-      size: finalDims.multiplyScalar(s),
-    }
+    if (config.driver && !scene.getObjectByName(DRIVER_NAME)) scene.add(buildDriver())
+    if (config.lettering && !scene.getObjectByName(LETTERING_NAME)) scene.add(buildLettering(config.lettering))
   }, [scene, config])
-
-  useEffect(() => {
-    wheels.current = (config.wheels || []).map((n) => clonedScene.getObjectByName(n)).filter(Boolean)
-
-    const slotByName = Object.fromEntries(
-      Object.entries(config.paintMaterials || {}).map(([slot, name]) => [name, slot]),
-    )
-    paints.current = {}
-    clonedScene.traverse((o) => {
-      if (!o.isMesh) return
-      const mats = Array.isArray(o.material) ? o.material : [o.material]
-      mats.forEach((m) => {
-        const slot = slotByName[m.name]
-        if (slot && !paints.current[slot]) paints.current[slot] = m
-      })
-    })
-  }, [clonedScene, config])
 
   useEffect(() => {
     const colours = config.liveries?.[livery]
@@ -88,12 +71,26 @@ function HeroModel({ config }) {
   }, [livery, config])
 
   useFrame((_, dt) => {
+    // Grow in gently when this model is switched to.
+    if (appear.current && appearT.current < 1) {
+      appearT.current = Math.min(1, appearT.current + dt * 2.2)
+      const e = 1 - Math.pow(1 - appearT.current, 3)
+      appear.current.scale.setScalar(0.82 + 0.18 * e)
+    }
+
     boost.current *= 0.97
     const b = boost.current
 
-    // Positive rotation around local +X rolls tyres forward (+Z).
+    // F1: wheels spin, faster after a click. Axle runs along the wheel's local X axis.
     const speed = 1.5 + b * 25
-    wheels.current.forEach((w) => w.children.forEach((c) => (c.rotation.x += speed * dt)))
+    wheels.current.forEach((w) => w.children.forEach((c) => (c.rotation.x -= speed * dt)))
+
+    // Bike / rocket: a click lifts the model and lets it settle back (sin goes 0 → 1 → 0).
+    if (motion.current) {
+      const lift = Math.sin(Math.min(b, 1) * Math.PI)
+      if (config.click === 'wheelie') motion.current.rotation.x = -lift * 0.42
+      if (config.click === 'launch') motion.current.position.y = lift * 1.1
+    }
   })
 
   const onClick = (e) => {
@@ -102,72 +99,78 @@ function HeroModel({ config }) {
     if (config.click === 'livery') setLivery((l) => (l + 1) % config.liveries.length)
   }
 
+  // Wheelies pivot on the rear contact point; everything else on its centre.
+  const pivot = config.click === 'wheelie' ? [0, -size.y / 2, -size.z / 2] : [0, 0, 0]
+
   return (
     <>
-      <primitive
-        object={clonedScene}
-        scale={scale}
-        position={offset}
-        onClick={onClick}
-        onPointerOver={() => (document.body.style.cursor = 'pointer')}
-        onPointerOut={() => (document.body.style.cursor = '')}
-      />
-      <ContactShadows position={[0, -size.y / 2 + 0.02, 0]} opacity={0.45} scale={9} blur={2.4} far={2} />
+      <group ref={appear} scale={0.82}>
+      <group position={pivot}>
+        <group ref={motion}>
+          <group position={pivot.map((v) => -v)}>
+            <Center>
+              <primitive
+                object={scene}
+                scale={scale}
+                onClick={onClick}
+                onPointerOver={() => (document.body.style.cursor = 'pointer')}
+                onPointerOut={() => (document.body.style.cursor = '')}
+              />
+            </Center>
+          </group>
+        </group>
+      </group>
+      </group>
+      {/* Baked over the first second (while the model grows in), then left as is: re-rendering
+          the shadow every frame cost a whole extra render pass. */}
+      <ContactShadows frames={60} position={[0, -size.y / 2 + 0.02, 0]} opacity={0.45} scale={9} blur={2.4} far={2} />
     </>
   )
 }
 
-/**
- * Keeps the parked hero camera distance matched to the container aspect ratio so
- * the full car never clips when auto-rotating or on narrow screens.
- */
-function ResponsiveCameraRig() {
-  const { camera, size } = useThree()
+export default function Car3D({ model = HERO_MODELS[0] }) {
+  // Only render while the hero is on screen; scrolling the rest of the page then
+  // doesn't share the GPU with a 3D scene nobody can see.
+  const wrapRef = useRef(null)
+  const [onScreen, setOnScreen] = useState(true)
 
   useEffect(() => {
-    const aspect = size.width / Math.max(size.height, 1)
-    const [tx, ty, tz] = computeHeroCamPos(aspect)
-    const targetDist = Math.hypot(tx, ty, tz)
-    const curDist = camera.position.length()
-    if (curDist > 0.001) {
-      camera.position.multiplyScalar(targetDist / curDist)
-    } else {
-      camera.position.set(tx, ty, tz)
-    }
-    camera.updateProjectionMatrix()
-  }, [camera, size.width, size.height])
+    const el = wrapRef.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: '80px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
-  return null
-}
-
-export default function Car3D({ model = HERO_MODELS[0], active = true }) {
   return (
+    <div ref={wrapRef} style={{ width: '100%', height: '100%' }}>
     <Canvas
-      shadows
-      dpr={[1, 2]}
-      camera={{ position: HERO_BASE_CAM_POS, fov: HERO_FOV }}
-      gl={{ alpha: true, antialias: true }}
+      frameloop={onScreen ? 'always' : 'never'}
+      dpr={[1, 1.5]}
+      camera={{ position: [6.5, 2.6, 7.5], fov: 30 }}
+      gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
     >
-      <ResponsiveCameraRig />
       <Suspense fallback={null}>
         <Environment resolution={256}>
-          <Lightformer form="rect" intensity={2.2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation={[Math.PI / 2, 0, 0]} />
-          <Lightformer form="rect" intensity={1.6} position={[5, 2, 5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
-          <Lightformer form="rect" intensity={1.6} position={[-5, 2, -5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={2} position={[0, 5, 0]} scale={[10, 10, 1]} rotation={[Math.PI / 2, 0, 0]} />
+          <Lightformer form="rect" intensity={1.5} position={[5, 2, 5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+          <Lightformer form="rect" intensity={1.5} position={[-5, 2, -5]} scale={[5, 5, 1]} target={[0, 0, 0]} />
         </Environment>
-        <directionalLight position={[5, 6, 3]} intensity={1.35} castShadow />
-        <HeroModel config={model} />
+        <directionalLight position={[5, 6, 3]} intensity={1.3} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <HeroModel key={model.id} config={model} />
       </Suspense>
 
       <OrbitControls
-        enabled={active}
         enableZoom={false}
         enablePan={false}
-        autoRotate={active}
+        autoRotate
         autoRotateSpeed={1.2}
         minPolarAngle={Math.PI / 3}
         maxPolarAngle={Math.PI / 2.05}
       />
     </Canvas>
+    </div>
   )
 }
