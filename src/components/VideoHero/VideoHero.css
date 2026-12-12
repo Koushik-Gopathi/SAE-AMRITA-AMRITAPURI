@@ -1,0 +1,203 @@
+.vhero {
+  position: relative;
+  height: 210vh;
+  background: var(--bg);
+}
+
+.vhero__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.vhero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 45%;
+}
+
+/* Keeps the white title readable over bright footage. */
+.vhero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.1) 35%, rgba(0, 0, 0, 0.15) 65%, rgba(0, 0, 0, 0.6) 100%),
+    /* Darker band behind the title so the glass letters stay readable on bright frames. */
+    radial-gradient(ellipse 75% 48% at 50% 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2) 55%, transparent 80%);
+}
+
+.vhero__title {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: #fff;
+  font-size: min(12vw, 24vh);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-align: center;
+  /* Tall, condensed letterforms. */
+  transform: scaleY(1.28);
+  /* Soft shadow around the glass letters, lifting them off the video. */
+  filter: drop-shadow(0 0.03em 0.12em rgba(0, 0, 0, 0.35));
+}
+
+.vhero__line {
+  display: flex;
+  justify-content: center;
+}
+
+.vhero__mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.06em 0.02em 0.04em;
+  margin: -0.06em -0.02em -0.04em;
+}
+
+.vhero__char-in,
+.vhero__char {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* Glass letters: a faint frosted fill with a light sheen and a bright edge, so the video
+   stays visible through every letter. */
+.vhero__char {
+  color: transparent;
+  background-image: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.34) 35%,
+    rgba(255, 255, 255, 0.26) 55%,
+    rgba(255, 255, 255, 0.4) 78%,
+    rgba(255, 255, 255, 0.32) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: max(1px, 0.01em) rgba(255, 255, 255, 0.8);
+}
+
+/* The video and its shade sit in a frame that closes into a rounded card as the visitor
+   scrolls (--card goes 0 -> 1). */
+.vhero__frame {
+  --card: 0;
+  --card-top: 18%;
+  --card-side: 14%;
+  --card-bottom: 16%;
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--card) * var(--card-top)) calc(var(--card) * var(--card-side))
+      calc(var(--card) * var(--card-bottom)) calc(var(--card) * var(--card-side)) round
+      calc(var(--card) * 20px)
+  );
+  will-change: clip-path;
+}
+
+.vhero__card-label {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: calc(16% - 2.4em);
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+}
+
+.vhero__meta {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: clamp(20px, 4vh, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  font-family: var(--font-body);
+  text-align: center;
+  pointer-events: none;
+}
+
+.vhero__tag {
+  margin: 0;
+  font-size: clamp(0.72rem, 1.1vw, 0.85rem);
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.vhero__scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.vhero__scroll i {
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(#fff, transparent);
+  animation: vhero-line 1.8s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes vhero-line {
+  0% { transform: scaleY(0); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* Reduced motion: one still screen, no pinning. */
+.vhero--static {
+  height: auto;
+}
+
+@media (max-width: 640px) {
+  .vhero {
+    height: 200vh;
+  }
+
+  .vhero__title {
+    font-size: 12.5vw;
+  }
+
+  .vhero__frame {
+    --card-top: 26%;
+    --card-side: 5%;
+    --card-bottom: 26%;
+  }
+
+  .vhero__card-label {
+    bottom: calc(26% - 2.4em);
+  }
+}

@@ -25,6 +25,15 @@ export function scrollToElement(el) {
   window.scrollTo({ top, behavior: 'smooth' })
 }
 
+// Scroll to an absolute page offset (used by scroll-driven sections to jump to a step).
+export function scrollToY(y, { immediate = false, duration = 1 } = {}) {
+  if (lenis) {
+    lenis.scrollTo(y, { immediate, duration })
+    return
+  }
+  window.scrollTo({ top: y, behavior: immediate ? 'instant' : 'smooth' })
+}
+
 export function scrollToTop({ smooth = true } = {}) {
   if (lenis) {
     lenis.scrollTo(0, { immediate: !smooth, duration: 1.2 })
@@ -33,10 +42,3 @@ export function scrollToTop({ smooth = true } = {}) {
   window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' })
 }
 
-export function scrollToY(top, { immediate = false } = {}) {
-  if (lenis) {
-    lenis.scrollTo(top, { immediate, duration: 0.7 })
-    return
-  }
-  window.scrollTo({ top, behavior: immediate ? 'instant' : 'smooth' })
-}

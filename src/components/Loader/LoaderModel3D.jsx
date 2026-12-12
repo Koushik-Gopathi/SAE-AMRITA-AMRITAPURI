@@ -3,7 +3,15 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 import { buildDriver, DRIVER_NAME } from '../Car3D/driver.js'
-import { HERO_FOV, computeHeroCamPos } from '../Car3D/models.js'
+
+// Taken from Varshith's loader (varshith_branch, 84323ce). The camera numbers below come from
+// that commit's Car3D/models.js; they live here so the hero car's file stays as it is.
+const HERO_FOV = 30
+const HERO_BASE_CAM_POS = [6.5, 2.6, 7.5]
+function computeHeroCamPos(aspect = 1) {
+  const heroScale = Math.max(1.16, 1.36 / Math.max(aspect, 0.45))
+  return HERO_BASE_CAM_POS.map((v) => v * heroScale)
+}
 
 const R_DONUT = 6.8
 const R_FINAL = 3.5
@@ -84,8 +92,9 @@ function buildTrackLUT(hasHeroTarget) {
       return cubicBezier([10.2, -2.5], [9.4, -7.4], [0.6, -4.4], [-0.4, 0.4], t)
     }
     const t = (u - 0.85) / 0.15
-    // Club pages: drive continuously down into the bottom-left corner without stopping
-    return cubicBezier([-0.4, 0.4], [-1.4, 5.2], [-2.5, 8.6], [-3.8, 12.2], t)
+    // Drive down toward the camera and on past it, so the car fully leaves the frame
+    // before the hero is uncovered (the original stopped at [-3.8, 12.2], still in view).
+    return cubicBezier([-0.4, 0.4], [-1.4, 5.2], [-3.4, 14], [-6.5, 26], t)
   }
 
   let donutStartDist = 0

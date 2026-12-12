@@ -1,96 +1,72 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion'
-import { useRouter } from '../../context/RouterContext.jsx'
+import { Component, useCallback, useEffect, useRef, useState } from 'react'
+import { animate, motion, useMotionValue, useTransform } from 'framer-motion'
+import { useGLTF } from '@react-three/drei'
+import { HERO_MODELS } from '../Car3D/models.js'
 import LoaderModel3D from './LoaderModel3D.jsx'
-import { chooseLoaderVehicle } from './vehicles.js'
 import './Loader.css'
 
-const DRIVE_SECONDS_HERO = 4.6
-const DRIVE_SECONDS_SUBPAGE = 4.2
-const EXIT_FADE = { duration: 0.28, ease: 'easeOut' }
+/*
+ * Intro from Varshith's 3D loader (varshith_branch, 84323ce, the club-page version): the F1
+ * car drifts a smoking donut around "SAE AMRITAPURI", sweeps right, then the camera drops and
+ * the car drives down out of frame. The dark backdrop only clears after that, so the video
+ * hero never shows while the car is still on screen.
+ * The previous SVG loader is in git history (TopDownCar.jsx is kept for it).
+ */
 
-export default function Loader({ onReveal, onDone }) {
-  const [vehicle] = useState(chooseLoaderVehicle)
+const DRIVE_SECONDS = 5
+// Point in the run where the car is fully out of frame.
+const CAR_GONE = 0.94
+const EXIT_FADE = { duration: 0.35, ease: 'easeOut' }
+
+// Only the car: the bike and rocket from the hero switcher are left out.
+const VEHICLE = { id: 'f1', type: '3d', model: HERO_MODELS[0] }
+useGLTF.preload(VEHICLE.model.url)
+
+// If the 3D car fails (no WebGL, model won't load), drop it instead of blanking the site;
+// the intro timer still runs and hands over to the page.
+class CarErrorBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
+}
+
+export default function Loader({ onDone }) {
   const [readyToDrive, setReadyToDrive] = useState(false)
-  const { pathname } = useRouter()
-  const hasHeroTarget = pathname === '/'
-
+  const [reducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   const progress = useMotionValue(0)
-  const onRevealRef = useRef(onReveal)
   const onDoneRef = useRef(onDone)
-  onRevealRef.current = onReveal
   onDoneRef.current = onDone
 
-  const revealedRef = useRef(false)
-  const [reducedMotion, setReducedMotion] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
-  )
+  const handleModelReady = useCallback(() => setReadyToDrive(true), [])
 
-  const handleModelReady = useCallback(() => {
-    setReadyToDrive(true)
-  }, [])
-
-  // Safety fallback so a slow/blocked 3D load never delays the loader indefinitely.
+  // A slow or blocked model load never holds the site back.
   useEffect(() => {
     if (readyToDrive) return
     const fallback = setTimeout(() => setReadyToDrive(true), 2000)
     return () => clearTimeout(fallback)
   }, [readyToDrive])
 
-  // Reveal the underlying website smoothly once the rotation finishes / dive starts.
-  useMotionValueEvent(progress, 'change', (p) => {
-    const revealAt = hasHeroTarget ? 0.50 : 0.54
-    if (!revealedRef.current && p >= revealAt) {
-      revealedRef.current = true
-      onRevealRef.current?.()
-    }
-  })
-
-  // Backdrop dissolves smoothly to reveal either the homepage hero or the club page.
-  const backdropOpacity = useTransform(
-    progress,
-    hasHeroTarget ? [0.50, 0.84] : [0.54, 0.90],
-    [1, 0],
-  )
-
-  // Center SAE badge appears inside the donut and fades cleanly before reveal completes.
-  const badgeOpacity = useTransform(
-    progress,
-    hasHeroTarget ? [0.18, 0.34, 0.50, 0.66] : [0.18, 0.34, 0.50, 0.68],
-    [0, 1, 1, 0],
-  )
-  const badgeScale = useTransform(
-    progress,
-    hasHeroTarget ? [0.18, 0.34, 0.50, 0.66] : [0.18, 0.34, 0.50, 0.68],
-    [0.88, 1, 1, 1.05],
-  )
+  // Backdrop clears once the car has driven out of frame.
+  const backdropOpacity = useTransform(progress, [CAR_GONE, 1], [1, 0])
+  // The badge shows while the car circles it.
+  const badgeOpacity = useTransform(progress, [0.18, 0.34, 0.5, 0.68], [0, 1, 1, 0])
+  const badgeScale = useTransform(progress, [0.18, 0.34, 0.5, 0.68], [0.88, 1, 1, 1.05])
 
   useEffect(() => {
     if (!readyToDrive) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    setReducedMotion(reduced)
-
-    if (reduced) {
-      progress.set(0.56)
-      if (!revealedRef.current) {
-        revealedRef.current = true
-        onRevealRef.current?.()
-      }
-    }
-
-    const duration = reduced ? 0.75 : hasHeroTarget ? DRIVE_SECONDS_HERO : DRIVE_SECONDS_SUBPAGE
     const controls = animate(progress, 1, {
-      duration,
+      duration: reducedMotion ? 0.6 : DRIVE_SECONDS,
       ease: 'linear',
-      onComplete: () => {
-        onDoneRef.current?.()
-      },
+      onComplete: () => onDoneRef.current?.(),
     })
-
-    return () => {
-      controls.stop()
-    }
-  }, [progress, readyToDrive, hasHeroTarget])
+    return () => controls.stop()
+  }, [progress, readyToDrive, reducedMotion])
 
   return (
     <motion.div
@@ -117,13 +93,17 @@ export default function Loader({ onReveal, onDone }) {
         </motion.g>
       </svg>
 
-      <LoaderModel3D
-        vehicle={vehicle}
-        progress={progress}
-        hasHeroTarget={hasHeroTarget}
-        onReady={handleModelReady}
-        reducedMotion={reducedMotion}
-      />
+      {!reducedMotion && (
+        <CarErrorBoundary>
+          <LoaderModel3D
+            vehicle={VEHICLE}
+            progress={progress}
+            hasHeroTarget={false}
+            onReady={handleModelReady}
+            reducedMotion={reducedMotion}
+          />
+        </CarErrorBoundary>
+      )}
     </motion.div>
   )
 }

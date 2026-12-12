@@ -87,74 +87,7 @@
   background: radial-gradient(ellipse at 35% 50%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.35) 58%, transparent 80%);
 }
 
-/* ---------- Top Chapter Scrubber (mirrors reference video top timeline bar) ---------- */
-.crosscrew-scrubber {
-  position: fixed;
-  top: 72px;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  pointer-events: none;
-  padding: 0 clamp(16px, 5vw, 64px);
-}
-
-.crosscrew-scrubber__inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.crosscrew-scrubber__code {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-  min-width: 18px;
-}
-
-.crosscrew-scrubber__track {
-  position: relative;
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-
-.crosscrew-scrubber__fill {
-  position: absolute;
-  inset: 0;
-  height: 2px;
-  top: -0.5px;
-  background: var(--red);
-  transform: scaleX(0);
-  transform-origin: left center;
-  will-change: transform;
-}
-
-.crosscrew-scrubber__ticks {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 1px;
-}
-
-.crosscrew-scrubber__tick {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--border-strong);
-  transition: background-color 0.25s ease, transform 0.25s ease;
-}
-
-.crosscrew-scrubber__tick.is-passed {
-  background: var(--red);
-  transform: scale(1.2);
-}
-
-/* ---------- Fixed Off-Road Motorcycle Racing Backdrop ---------- */
+/* ---------- Fixed Off-Road Backdrop ---------- */
 .crosscrew-bg {
   position: fixed;
   inset: 0;
@@ -168,21 +101,6 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-
-.crosscrew-video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  opacity: 0.72;
-  filter: saturate(0.95) contrast(1.06) brightness(0.95);
-  will-change: transform;
-}
-
-[data-theme='light'] .crosscrew-video {
-  opacity: 0.42;
-  filter: saturate(0.85) contrast(1.04);
 }
 
 /* Localized gradient veil: darker on text side, brighter across open areas */
@@ -281,7 +199,7 @@
   display: block;
 }
 
-/* ---------- Card Surface Readability Over Visible Video ---------- */
+/* ---------- Card Surface Readability Over The Backdrop ---------- */
 .crosscrew-page .club-richtext {
   padding: clamp(20px, 3vw, 28px);
   background: color-mix(in srgb, var(--bg-soft) 86%, transparent);
@@ -297,10 +215,6 @@
 
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
-  .crosscrew-scrubber {
-    top: 64px;
-  }
-
   .crosscrew-terrain {
     height: 32vh;
   }
@@ -314,9 +228,5 @@
 
   .crosscrew-dotmatrix {
     opacity: 0.45;
-  }
-
-  .crosscrew-scrubber__fill {
-    transform: scaleX(1);
   }
 }

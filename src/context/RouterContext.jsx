@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { scrollToElement, scrollToTop } from '../utils/smoothScroll.js'
 
 const CLUB_DETAIL_PATHS = new Set([
@@ -25,13 +25,41 @@ function getInitialPathname() {
   return path
 }
 
+// Page changes fade the old page out for this long, swap, then fade the new one in.
+const LEAVE_MS = 240
+
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 const RouterContext = createContext({
   pathname: '/',
   navigate: () => {},
+  leaving: false,
+  navCount: 0,
 })
 
 export function RouterProvider({ children }) {
   const [pathname, setPathname] = useState(getInitialPathname)
+  // `leaving` is true while the old page fades out; `navCount` counts page changes
+  // (the top progress bar replays on each one).
+  const [leaving, setLeaving] = useState(false)
+  const [navCount, setNavCount] = useState(0)
+  const leaveTimer = useRef(null)
+
+  // Fade out, then run `swap` (which changes the page) and fade the new page in.
+  const changePage = useCallback((swap) => {
+    clearTimeout(leaveTimer.current)
+    setNavCount((n) => n + 1)
+    if (prefersReducedMotion()) {
+      swap()
+      return
+    }
+    setLeaving(true)
+    leaveTimer.current = setTimeout(() => {
+      swap()
+      setLeaving(false)
+    }, LEAVE_MS)
+  }, [])
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -44,7 +72,10 @@ export function RouterProvider({ children }) {
 
     const handlePopState = () => {
       const next = normalizePath(window.location.pathname)
-      setPathname(next === '/clubs' ? '/' : next)
+      changePage(() => {
+        setPathname(next === '/clubs' ? '/' : next)
+        window.scrollTo(0, 0)
+      })
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -79,22 +110,26 @@ export function RouterProvider({ children }) {
         window.history.pushState({}, '', nextPath)
       }
 
-      setPathname(nextPath)
-
-      if (targetId) {
-        if (pathChanged) {
-          scrollToTop({ smooth: false })
-        }
-        setTimeout(() => scrollToTarget(targetId), pathChanged ? 80 : 0)
-      } else {
-        scrollToTop({ smooth: !pathChanged })
+      // Same page (e.g. a nav link to a section): just scroll there.
+      if (!pathChanged) {
+        if (targetId) scrollToTarget(targetId)
+        else scrollToTop({ smooth: true })
+        return
       }
+
+      changePage(() => {
+        setPathname(nextPath)
+        scrollToTop({ smooth: false })
+        if (targetId) setTimeout(() => scrollToTarget(targetId), 80)
+      })
     },
-    [pathname, scrollToTarget]
+    [pathname, scrollToTarget, changePage]
   )
 
+  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+
   return (
-    <RouterContext.Provider value={{ pathname, navigate }}>
+    <RouterContext.Provider value={{ pathname, navigate, leaving, navCount }}>
       {children}
     </RouterContext.Provider>
   )

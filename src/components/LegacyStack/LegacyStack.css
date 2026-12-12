@@ -1,0 +1,316 @@
+/* Legacy seasons as a 3D stack sequence (see LegacyStack.jsx). Layout and motion follow
+   the Codrops 3D Stack Motion demo; colours and type come from the theme in index.css. */
+
+.lstack {
+  position: relative;
+  /* Full-bleed so plates can use the whole screen width. */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow-x: clip;
+}
+
+/* ---------- 1. Intro grid ---------- */
+.lstack__intro {
+  display: grid;
+  justify-items: center;
+  padding: 4vh clamp(16px, 4vw, 48px) 0;
+}
+
+.lstack__intro-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-align: center;
+  color: var(--fg);
+}
+
+.lstack__hint {
+  position: relative;
+  margin: 2.2rem 0 4.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lstack__hint::after {
+  content: '\00BB';
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  text-align: center;
+  font-size: 1.8rem;
+  color: var(--red);
+  transform: rotate(90deg);
+  animation: lstack-pulse 0.6s ease-in-out alternate infinite;
+}
+
+@keyframes lstack-pulse {
+  to {
+    top: 140%;
+  }
+}
+
+.lstack__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  perspective: 1000px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: clamp(1.25rem, 3vw, 3rem);
+}
+
+.lstack__tile {
+  width: clamp(150px, 27vw, 270px);
+  aspect-ratio: 2 / 3;
+  padding: 5px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    'img img'
+    'title meta'
+    'sub sub'
+    'desc desc';
+  border-radius: 10px;
+  outline: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-card);
+  color: var(--fg);
+  will-change: transform, filter;
+}
+
+.lstack__tile:nth-child(3n + 1) {
+  outline-color: var(--red);
+}
+
+.lstack__tile > * {
+  background: var(--bg-soft);
+}
+
+.lstack__tile-img {
+  grid-area: img;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  display: grid;
+  place-items: center;
+}
+
+.lstack__tile-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lstack__tile-img span {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--marquee-stroke);
+}
+
+.lstack__tile-title,
+.lstack__tile-meta {
+  margin: 0;
+  padding: 0.7rem 0.55rem 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lstack__tile-title {
+  grid-area: title;
+}
+
+.lstack__tile-meta {
+  grid-area: meta;
+  text-align: right;
+  color: var(--red);
+}
+
+.lstack__tile-sub {
+  grid-area: sub;
+  margin: 0;
+  padding: 0 0.55rem 0.35rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lstack__tile-desc {
+  grid-area: desc;
+  margin: 0;
+  padding: 0.2rem 0.55rem 0.6rem;
+  border-radius: 0 0 6px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.lstack__tile-desc strong {
+  font-weight: 600;
+}
+
+.lstack__tile-desc span {
+  color: var(--fg-secondary);
+  font-size: 0.72rem;
+}
+
+.lstack__tile--upcoming {
+  outline-style: dashed;
+}
+
+/* ---------- 2. Chapters with 3D stacks ---------- */
+.lstack__chapter-title {
+  display: grid;
+  place-items: center;
+  gap: 0.9rem;
+  max-width: 700px;
+  margin: 25vh auto 0;
+  padding: 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+
+.lstack__chapter-title span {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--red);
+}
+
+.lstack__wrap {
+  position: relative;
+  min-height: 100vh;
+}
+
+.lstack__inner {
+  position: relative;
+  perspective: 1000px;
+}
+
+.lstack__content {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  display: grid;
+  grid-template-areas: 'plate';
+  grid-template-columns: 100%;
+  place-items: center;
+  transform-style: preserve-3d;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lstack__plate {
+  grid-area: plate;
+  width: 30vw;
+  max-width: 255px;
+  min-width: 150px;
+  aspect-ratio: 2 / 3;
+  padding: 5px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: 10px;
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(132, 128, 143, 0.36);
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.8);
+  will-change: transform;
+}
+
+.lstack__plate:nth-child(3n + 1) {
+  outline-color: var(--red);
+}
+
+.lstack__plate img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px 6px 0 0;
+  display: block;
+}
+
+.lstack__label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 0 0 6px 6px;
+  background: rgba(11, 11, 13, 0.85);
+  color: #fff;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.lstack__label span:first-child {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.lstack__label span:last-child {
+  font-size: 0.62rem;
+  opacity: 0.8;
+}
+
+/* ---------- 3. Outro ---------- */
+.lstack__outro {
+  display: grid;
+  place-items: center;
+  gap: 0.8rem;
+  margin: 45vh 0 20vh;
+  padding: 0 16px;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+  font-weight: 600;
+  text-align: center;
+  color: var(--fg);
+}
+
+.lstack__outro span {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  .lstack__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .lstack__tile {
+    width: auto;
+    min-width: 0;
+    aspect-ratio: auto;
+  }
+
+  .lstack__tile-desc span {
+    display: none;
+  }
+}
