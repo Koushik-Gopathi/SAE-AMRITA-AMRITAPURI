@@ -21,7 +21,8 @@
   height: calc(100svh + max(var(--n) - 1, 0.6) * 105svh);
   font-family: var(--font-body);
   font-size: 15px;
-  line-height: 1.4;
+  font-weight: 400;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -139,11 +140,11 @@
 .vx__wordmark {
   display: inline-block;
   width: fit-content;
-  font-weight: 820;
-  font-stretch: 72%;
+  font-family: var(--font-display);
+  font-weight: 800;
   font-size: clamp(26px, 2.6vw, 38px);
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   pointer-events: auto;
 }
 
@@ -320,11 +321,12 @@
   display: inline-flex;
   align-items: center;
   gap: 0.2em;
-  font-weight: 780;
-  font-stretch: 72%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
   font-size: var(--brand);
   line-height: 0.98;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   text-shadow: 0 2px 30px color-mix(in srgb, var(--vx-bg) 70%, transparent);
   opacity: 0;
@@ -541,8 +543,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 560;
+  font-family: var(--font-tech);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   color: var(--vx-mute);
 }
 
@@ -553,17 +557,19 @@
 }
 
 .vx__case-brand {
-  font-weight: 780;
-  font-stretch: 72%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-style: italic;
   font-size: clamp(42px, 4.8vw, 76px);
   line-height: 0.96;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
   margin: 14px 0 4px;
 }
 
 .vx__case-title {
+  font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 560;
+  font-weight: 600;
 }
 
 .vx__case-text {
@@ -584,9 +590,9 @@
 }
 
 .vx__stat-val {
+  font-family: var(--font-display);
   font-size: 36px;
-  font-weight: 720;
-  font-stretch: 80%;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
@@ -796,8 +802,8 @@
 }
 
 .vx__index-brand {
-  font-weight: 680;
-  font-stretch: 86%;
+  font-family: var(--font-display);
+  font-weight: 700;
   transition: transform 0.28s var(--ease);
 }
 

@@ -13,8 +13,8 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath()
 }
 
-function setFont(ctx, weight, sizePx, stretch = 'condensed') {
-  ctx.font = `${weight} ${sizePx}px "Anybody", system-ui, sans-serif`
+function setFont(ctx, weight, sizePx, stretch = 'normal') {
+  ctx.font = `${weight} ${sizePx}px "Tektur", "Chakra Petch", system-ui, sans-serif`
   if ('fontStretch' in ctx) {
     ctx.fontStretch = stretch
   }

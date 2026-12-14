@@ -16,8 +16,11 @@ function computeHeroCamPos(aspect = 1) {
 const R_DONUT = 6.8
 const R_FINAL = 3.5
 
-const SMOKE_POOL_SIZE = 34
+const SMOKE_POOL_SIZE = 180
 const SMOKE_INDICES = Array.from({ length: SMOKE_POOL_SIZE }, (_, i) => i)
+
+const DUST_POOL_SIZE = 140
+const DUST_INDICES = Array.from({ length: DUST_POOL_SIZE }, (_, i) => i)
 
 const STREAK_COUNT = 16
 const STREAK_INDICES = Array.from({ length: STREAK_COUNT }, (_, i) => i)
@@ -93,13 +96,13 @@ function buildTrackLUT(hasHeroTarget) {
     }
     const t = (u - 0.85) / 0.15
     // Drive down toward the camera and on past it, so the car fully leaves the frame
-    // before the hero is uncovered (the original stopped at [-3.8, 12.2], still in view).
+    // before the hero is uncovered.
     return cubicBezier([-0.4, 0.4], [-1.4, 5.2], [-3.4, 14], [-6.5, 26], t)
   }
 
   let donutStartDist = 0
   let donutEndDist = 0
-  let rightTurnEndDist = 0
+  let exitDriftEndDist = 0
 
   for (let i = 0; i <= samples; i++) {
     const u = i / samples
@@ -112,7 +115,7 @@ function buildTrackLUT(hasHeroTarget) {
     }
     if (Math.abs(u - 0.16) < 0.5 / samples) donutStartDist = cumLen[i]
     if (Math.abs(u - 0.48) < 0.5 / samples) donutEndDist = cumLen[i]
-    if (Math.abs(u - 0.68) < 0.5 / samples) rightTurnEndDist = cumLen[i]
+    if (Math.abs(u - 0.9) < 0.5 / samples) exitDriftEndDist = cumLen[i]
   }
 
   const totalLen = cumLen[samples] || 1
@@ -121,7 +124,7 @@ function buildTrackLUT(hasHeroTarget) {
     normCum[i] = cumLen[i] / totalLen
   }
 
-  // Smooth velocity curve: crisp drive through donut & right exit, then smooth brake into grid.
+  // Smooth velocity curve: crisp drive through single donut & right exit, then exit sweep.
   const speedSteps = 240
   const distByP = new Float64Array(speedSteps + 1)
   const speedByP = new Float64Array(speedSteps + 1)
@@ -169,7 +172,7 @@ function buildTrackLUT(hasHeroTarget) {
 
   const dStart = donutStartDist / totalLen
   const dEnd = donutEndDist / totalLen
-  const eEnd = rightTurnEndDist / totalLen
+  const eEnd = exitDriftEndDist / totalLen
   const halfWheelbaseS = 2.2 / totalLen
 
   return {
@@ -216,7 +219,8 @@ function buildTrackLUT(hasHeroTarget) {
         drift = smoothstep(loopT / 0.14)
       } else if (inContinue) {
         const exT = (s - dEnd) / Math.max(eEnd - dEnd, 0.001)
-        drift = 1 - smoothstep(exT / 0.55)
+        // Keep smoke, dust, and drift active right through the sweeping exit turn
+        drift = 1 - smoothstep(clamp01((exT - 0.18) / 0.82))
       }
 
       return {
@@ -288,6 +292,123 @@ function createCarContactShadowTexture() {
   return tex
 }
 
+/**
+ * Generates a soft volumetric cloud texture (or granular dust burst when grainy=true)
+ * so rotating-tyre smoke and track dust blend naturally without hard sphere edges.
+ */
+function createParticleTexture(grainy = false) {
+  const size = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext('2d')
+  const mid = size / 2
+
+  if (grainy) {
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.4
+      const dist = (i % 5) * 8.5
+      const cx = mid + Math.cos(a) * dist
+      const cy = mid + Math.sin(a) * dist
+      const r = 10 + (i % 4) * 6
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r)
+      g.addColorStop(0, 'rgba(255, 255, 255, 0.85)')
+      g.addColorStop(0.55, 'rgba(255, 255, 255, 0.28)')
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  } else {
+    const offsets = [
+      [0, 0, 56, 0.72],
+      [-14, -8, 38, 0.36],
+      [15, -6, 36, 0.34],
+      [-8, 13, 36, 0.32],
+      [12, 12, 34, 0.3],
+    ]
+    for (const [ox, oy, r, a] of offsets) {
+      const g = ctx.createRadialGradient(mid + ox, mid + oy, 0, mid + ox, mid + oy, r)
+      g.addColorStop(0, `rgba(255, 255, 255, ${a})`)
+      g.addColorStop(0.5, `rgba(255, 255, 255, ${a * 0.42})`)
+      g.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      ctx.fillStyle = g
+      ctx.beginPath()
+      ctx.arc(mid + ox, mid + oy, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
+function makeParticlePool(count) {
+  return Array.from({ length: count }, () => ({
+    active: false,
+    age: 0,
+    life: 0.9,
+    x: 0,
+    y: 0,
+    z: 0,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    baseScale: 1,
+    rot: 0,
+    vRot: 0,
+  }))
+}
+
+function stepParticlePool(
+  meshes,
+  pool,
+  dt,
+  fade,
+  { grow, baseOpacity, gravity, groundY, drag = 0 },
+) {
+  const damp = drag > 0 ? Math.exp(-drag * dt) : 1
+  for (let i = 0; i < pool.length; i++) {
+    const sprite = meshes[i]
+    const slot = pool[i]
+    if (!sprite) continue
+    if (!slot.active) {
+      sprite.visible = false
+      continue
+    }
+    slot.age += dt
+    if (slot.age >= slot.life) {
+      slot.active = false
+      sprite.visible = false
+      continue
+    }
+    const k = slot.age / slot.life
+    slot.vx *= damp
+    slot.vz *= damp
+    slot.vy = (slot.vy - gravity * dt) * (gravity > 0 ? 1 : damp)
+    slot.x += slot.vx * dt
+    slot.y += slot.vy * dt
+    slot.z += slot.vz * dt
+    if (gravity > 0 && slot.y < groundY + 0.1) {
+      slot.y = groundY + 0.1
+      slot.vy = Math.abs(slot.vy) * 0.25
+      slot.vx *= 0.78
+      slot.vz *= 0.78
+    }
+    slot.rot += slot.vRot * dt
+
+    sprite.visible = true
+    sprite.position.set(slot.x, slot.y, slot.z)
+    sprite.scale.setScalar(slot.baseScale * (1 + k * grow))
+    sprite.material.rotation = slot.rot
+    // Hold density longer before fading out so smoke & dust visibly linger over the track
+    const linger = 1 - smoothstep((k - 0.18) / 0.82)
+    sprite.material.opacity = baseOpacity * linger * fade
+  }
+}
+
 function buildRingStripGeometry(radius, halfWidth, segments) {
   const positions = new Float32Array(segments * 6 * 3)
   let ptr = 0
@@ -352,25 +473,15 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
   const markGeosRef = useRef([])
   const markMatsRef = useRef([])
   const puffMeshesRef = useRef([])
+  const dustMeshesRef = useRef([])
   const streakMeshesRef = useRef([])
 
   const track = useMemo(() => buildTrackLUT(hasHeroTarget), [hasHeroTarget])
 
-  const puffsState = useRef(
-    Array.from({ length: SMOKE_POOL_SIZE }, () => ({
-      active: false,
-      age: 0,
-      life: 0.65,
-      x: 0,
-      y: 0,
-      z: 0,
-      vx: 0,
-      vy: 0,
-      vz: 0,
-      baseScale: 1,
-    })),
-  )
+  const puffsState = useRef(makeParticlePool(SMOKE_POOL_SIZE))
+  const dustState = useRef(makeParticlePool(DUST_POOL_SIZE))
   const puffCursor = useRef(0)
+  const dustCursor = useRef(0)
   const lastPuffTime = useRef(0)
 
   const streakSeeds = useMemo(
@@ -434,11 +545,22 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
 
   const groundY = -modelSize.y / 2
 
-  const { glowTexture, carShadowTexture, markGeos, markColor, puffColor, markSegments } = useMemo(() => {
+  const {
+    glowTexture,
+    carShadowTexture,
+    smokeTexture,
+    dustTexture,
+    markGeos,
+    markColor,
+    puffColor,
+    dustColor,
+    markSegments,
+  } = useMemo(() => {
     const floorHex = readThemeColor('--loader-floor', '#141418')
     const marksHex = readThemeColor('--loader-marks', '#26262B')
     const isLight = document.documentElement.getAttribute('data-theme') === 'light'
-    const puffHex = isLight ? '#8a8e99' : '#d8dae4'
+    const puffHex = isLight ? '#7c8492' : '#e8edf5'
+    const dustHex = isLight ? '#6e6456' : '#bfa889'
 
     const segs = 128
     const radii = [R_DONUT + 0.15, R_DONUT + 0.95]
@@ -446,9 +568,12 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     return {
       glowTexture: createGlowTexture(floorHex),
       carShadowTexture: createCarContactShadowTexture(),
+      smokeTexture: createParticleTexture(false),
+      dustTexture: createParticleTexture(true),
       markGeos: radii.map((r) => buildRingStripGeometry(r, 0.17, segs)),
       markColor: marksHex,
       puffColor: puffHex,
+      dustColor: dustHex,
       markSegments: segs,
     }
   }, [])
@@ -458,9 +583,11 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     return () => {
       glowTexture.dispose()
       carShadowTexture.dispose()
+      smokeTexture.dispose()
+      dustTexture.dispose()
       markGeos.forEach((g) => g.dispose())
     }
-  }, [glowTexture, carShadowTexture, markGeos])
+  }, [glowTexture, carShadowTexture, smokeTexture, dustTexture, markGeos])
 
   useEffect(() => {
     const names = model.wheels || []
@@ -551,7 +678,7 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
       rect && rect.width > 0 && rect.height > 0 ? rect.width / Math.max(rect.height, 1) : aspect
 
     const camT = smootherstep((p - 0.56) / 0.42)
-    const camYEase = hasHeroTarget ? smoothstep(camT) : smootherstep(camT)
+    const camYEase = smoothstep(camT)
 
     if (hasHeroTarget) {
       const endCam = computeHeroCamPos(rectAspect)
@@ -604,7 +731,7 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     camera.updateProjectionMatrix()
 
     // 5. Ground marks, glow, car contact shadow, and handoff ContactShadows
-    const groundFade = 1 - smoothstep((p - 0.50) / 0.24)
+    const groundFade = 1 - smoothstep((p - 0.56) / 0.24)
     if (ambientRef.current) {
       ambientRef.current.intensity = 0.28 * (1 - camT)
     }
@@ -625,60 +752,73 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
     if (liveShadowMatRef.current) {
       const shadowFade = hasHeroTarget
         ? 1 - smoothstep((p - 0.86) / 0.12)
-        : 1 - smoothstep((p - 0.72) / 0.20)
+        : 1 - smoothstep((p - 0.74) / 0.20)
       liveShadowMatRef.current.opacity = 0.34 * shadowFade
     }
     if (shadowWrapRef.current) {
       shadowWrapRef.current.visible = hasHeroTarget && p > 0.86
     }
 
-    // 7. 3D tyre smoke puffs during drift
+    // 7. 3D tyre smoke clouds & kicked-up track dust while rotating and drifting through exit
     const now = performance.now()
-    if (motion.drift > 0.25 && !reducedMotion && now - lastPuffTime.current > 20) {
+    const yawNow = smoothYawRef.current ?? motion.yaw
+    if (motion.drift > 0.14 && !reducedMotion && now - lastPuffTime.current > 36) {
       lastPuffTime.current = now
-      const cosY = Math.cos(motion.yaw)
-      const sinY = Math.sin(motion.yaw)
-      const rearZ = -1.85
+      const cosY = Math.cos(yawNow)
+      const sinY = Math.sin(yawNow)
+      const rearZ = -2.3
 
-      for (const side of [-0.95, 0.95]) {
-        const slot = puffsState.current[puffCursor.current % SMOKE_POOL_SIZE]
+      for (const side of [-0.92, 0.92]) {
+        const px = motion.x + side * cosY + rearZ * sinY
+        const pz = motion.z - side * sinY + rearZ * cosY
+
+        const smoke = puffsState.current[puffCursor.current % SMOKE_POOL_SIZE]
         puffCursor.current += 1
-        slot.active = true
-        slot.age = 0
-        slot.life = 0.55 + Math.random() * 0.22
-        slot.x = motion.x + side * cosY + rearZ * sinY + (Math.random() - 0.5) * 0.24
-        slot.y = groundY + 0.22
-        slot.z = motion.z - side * sinY + rearZ * cosY + (Math.random() - 0.5) * 0.24
-        slot.vx = (Math.random() - 0.5) * 0.65
-        slot.vy = 1.05 + Math.random() * 0.65
-        slot.vz = (Math.random() - 0.5) * 0.65
-        slot.baseScale = 0.55 + Math.random() * 0.35
+        smoke.active = true
+        smoke.age = 0
+        smoke.life = 1.75 + Math.random() * 0.5
+        smoke.x = px + (Math.random() - 0.5) * 0.36
+        smoke.y = groundY + 0.34
+        smoke.z = pz + (Math.random() - 0.5) * 0.36
+        smoke.vx = -sinY * (1.8 + Math.random() * 1.2) + (Math.random() - 0.5) * 1.0
+        smoke.vy = 0.56 + Math.random() * 0.4
+        smoke.vz = -cosY * (1.8 + Math.random() * 1.2) + (Math.random() - 0.5) * 1.0
+        smoke.baseScale = 1.05 + Math.random() * 0.45
+        smoke.rot = Math.random() * Math.PI * 2
+        smoke.vRot = (Math.random() - 0.5) * 1.2
+
+        const dust = dustState.current[dustCursor.current % DUST_POOL_SIZE]
+        dustCursor.current += 1
+        dust.active = true
+        dust.age = 0
+        dust.life = 1.2 + Math.random() * 0.45
+        dust.x = px + (Math.random() - 0.5) * 0.42
+        dust.y = groundY + 0.18
+        dust.z = pz + (Math.random() - 0.5) * 0.42
+        dust.vx = -sinY * (3.0 + Math.random() * 2.0) + side * cosY * 1.2 + (Math.random() - 0.5) * 1.5
+        dust.vy = 1.7 + Math.random() * 1.3
+        dust.vz = -cosY * (3.0 + Math.random() * 2.0) - side * sinY * 1.2 + (Math.random() - 0.5) * 1.5
+        dust.baseScale = 0.45 + Math.random() * 0.34
+        dust.rot = Math.random() * Math.PI * 2
+        dust.vRot = (Math.random() - 0.5) * 4.0
       }
     }
 
-    for (let i = 0; i < SMOKE_POOL_SIZE; i++) {
-      const mesh = puffMeshesRef.current[i]
-      const puff = puffsState.current[i]
-      if (!mesh) continue
-      if (!puff.active) {
-        mesh.visible = false
-        continue
-      }
-      puff.age += dt
-      if (puff.age >= puff.life) {
-        puff.active = false
-        mesh.visible = false
-        continue
-      }
-      const k = puff.age / puff.life
-      puff.x += puff.vx * dt
-      puff.y += puff.vy * dt
-      puff.z += puff.vz * dt
-      mesh.visible = true
-      mesh.position.set(puff.x, puff.y, puff.z)
-      mesh.scale.setScalar(puff.baseScale * (1 + k * 3.4))
-      mesh.material.opacity = 0.26 * (1 - k) * (1 - smoothstep((p - 0.64) / 0.22))
-    }
+    const trailFade = 1 - smoothstep((p - 0.86) / 0.10)
+    stepParticlePool(puffMeshesRef.current, puffsState.current, dt, trailFade, {
+      grow: 3.4,
+      baseOpacity: 0.42,
+      gravity: 0,
+      groundY,
+      drag: 1.25,
+    })
+    stepParticlePool(dustMeshesRef.current, dustState.current, dt, trailFade, {
+      grow: 1.5,
+      baseOpacity: 0.54,
+      gravity: 5.4,
+      groundY,
+      drag: 0.75,
+    })
   })
 
   return (
@@ -713,19 +853,29 @@ function StageContent({ vehicle, progress, hasHeroTarget, onReady, reducedMotion
         ))}
       </group>
 
-      {/* 3D smoke puff pool */}
+      {/* Volumetric tyre smoke & kicked-up track dust pools */}
       <group>
         {SMOKE_INDICES.map((idx) => (
-          <mesh
-            key={idx}
+          <sprite
+            key={`smoke-${idx}`}
             ref={(el) => {
               puffMeshesRef.current[idx] = el
             }}
             visible={false}
           >
-            <sphereGeometry args={[0.3, 10, 8]} />
-            <meshBasicMaterial color={puffColor} transparent opacity={0} depthWrite={false} />
-          </mesh>
+            <spriteMaterial map={smokeTexture} color={puffColor} transparent opacity={0} depthWrite={false} />
+          </sprite>
+        ))}
+        {DUST_INDICES.map((idx) => (
+          <sprite
+            key={`dust-${idx}`}
+            ref={(el) => {
+              dustMeshesRef.current[idx] = el
+            }}
+            visible={false}
+          >
+            <spriteMaterial map={dustTexture} color={dustColor} transparent opacity={0} depthWrite={false} />
+          </sprite>
         ))}
       </group>
 
