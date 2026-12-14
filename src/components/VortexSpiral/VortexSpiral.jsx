@@ -492,11 +492,11 @@ export default function VortexSpiral({ id, cars = DEFAULT_CARS, noun = 'cars' })
       cardMeshes.push(mesh)
     })
 
-    // Load Anybody font + card photos asynchronously and refresh textures cleanly
+    // Load Tektur display font + card photos asynchronously and refresh textures cleanly
     let disposed = false
     const fontsReady = Promise.all([
-      document.fonts?.load?.('800 64px "Anybody"').catch(() => {}),
-      document.fonts?.load?.('900 100px "Anybody"').catch(() => {}),
+      document.fonts?.load?.('800 64px "Tektur"').catch(() => {}),
+      document.fonts?.load?.('900 100px "Tektur"').catch(() => {}),
     ])
     VORTEX_CARS.forEach((card, idx) => {
       Promise.all([fontsReady, loadCardImage(card.photo, card.fallbackPhoto)]).then(([, img]) => {
