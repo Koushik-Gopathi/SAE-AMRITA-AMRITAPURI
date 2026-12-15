@@ -60,7 +60,7 @@ export default function VideoHero({ ready }) {
         <motion.video
           className="vhero__video"
           ref={videoRef}
-          src="/videos/hero-reel.mp4"
+          src="/videos/lv_0_20261215225231.mp4"
           muted
           loop
           playsInline
