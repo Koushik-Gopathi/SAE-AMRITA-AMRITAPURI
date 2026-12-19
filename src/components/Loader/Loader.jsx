@@ -84,10 +84,10 @@ export default function Loader({ onDone }) {
           style={{ opacity: badgeOpacity, scale: badgeScale, originX: '50%', originY: '50%' }}
           className="loader__badge"
         >
-          <text x={500} y={318} textAnchor="middle" className="loader__badge-sae">
+          <text x={500} y={316} textAnchor="middle" className="loader__badge-sae">
             SAE
           </text>
-          <text x={500} y={360} textAnchor="middle" className="loader__badge-sub">
+          <text x={500} y={366} textAnchor="middle" className="loader__badge-sub">
             AMRITAPURI
           </text>
         </motion.g>

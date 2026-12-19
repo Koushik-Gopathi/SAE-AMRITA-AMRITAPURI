@@ -71,17 +71,24 @@
 /* ---------- SAE BADGE ---------- */
 .loader__badge-sae {
   font-family: var(--loader-display);
+  font-optical-sizing: auto;
+  font-variation-settings: 'wdth' 100;
   font-weight: 900;
-  font-size: 92px;
+  font-style: normal;
+  font-size: 104px;
   letter-spacing: 6px;
   fill: var(--fg);
+  stroke: var(--red);
+  stroke-width: 2.5px;
+  paint-order: stroke fill;
   filter: drop-shadow(0 0 18px var(--red-glow));
 }
 
 .loader__badge-sub {
   font-family: var(--loader-text);
-  font-weight: 900;
-  font-size: 16px;
-  letter-spacing: 7px;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 32px;
+  letter-spacing: 2px;
   fill: var(--red);
 }

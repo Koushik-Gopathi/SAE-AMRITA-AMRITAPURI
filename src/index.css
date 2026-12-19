@@ -36,9 +36,12 @@
   --loader-marks: #26262B;
   --loader-puff: rgba(210, 210, 220, 0.14);
 
-  /* Same pairing as IIT Bombay Racing: Orbitron for headings, Inter for body text */
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Orbitron', 'Inter', system-ui, sans-serif;
+  /* Motorsport typography: Tektur headings, Russo One SAE crest, Carter One body matter */
+  --font-racing: 'Russo One', 'Tektur', system-ui, sans-serif;
+  --font-f1: 'Tektur', 'Chakra Petch', system-ui, sans-serif;
+  --font-display: 'Tektur', 'Chakra Petch', system-ui, sans-serif;
+  --font-tech: 'Carter One', 'Tektur', system-ui, sans-serif;
+  --font-body: 'Carter One', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 [data-theme='light'] {
@@ -97,9 +100,23 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 400;
+  font-style: normal;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   transition: background-color 0.28s ease, color 0.28s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: 'wdth' 100;
 }
 
 a {
