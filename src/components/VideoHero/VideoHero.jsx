@@ -50,7 +50,6 @@ export default function VideoHero({ ready }) {
   const videoScale = useTransform(progress, [0, 0.8], [1.08, 1])
   // 0 = full screen, 1 = card. Drives the clip-path inset in CSS (--card).
   const card = useTransform(progress, [0.06, 0.8], [0, 1])
-  const cardLabel = useTransform(progress, [0.7, 0.85], [0, 1])
   const metaOpacity = useTransform(progress, [0, 0.15], [1, 0])
 
   return (
@@ -60,7 +59,7 @@ export default function VideoHero({ ready }) {
         <motion.video
           className="vhero__video"
           ref={videoRef}
-          src="/videos/hero-reel.mp4"
+          src="/videos/hero-kart.mp4"
           muted
           loop
           playsInline
@@ -70,12 +69,6 @@ export default function VideoHero({ ready }) {
         />
         <div className="vhero__shade" aria-hidden="true" />
         </motion.div>
-
-        {!reduced && (
-          <motion.p className="vhero__card-label" style={{ opacity: cardLabel }} aria-hidden="true">
-            Asphalt Racing · on track
-          </motion.p>
-        )}
 
         <h1 className="vhero__title" aria-label={LINES.join(' ')}>
           {LINES.map((word, line) => (
