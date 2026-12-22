@@ -138,7 +138,6 @@
   counter-increment: item;
   display: grid;
   grid-template-columns: 34px 1fr;
-  align-content: start;
   gap: 4px;
   padding: 12px 6px;
   border-top: 1px solid var(--border);
@@ -626,25 +625,6 @@
 }
 
 /* ---------- RESPONSIVE ---------- */
-@media (min-width: 961px) {
-  .intro__lists {
-    grid-template-rows: auto repeat(7, auto);
-    row-gap: 0;
-  }
-
-  .intro__list {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: 1 / -1;
-  }
-
-  .intro__list ol {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: 2 / -1;
-  }
-}
-
 @media (max-width: 960px) {
   .intro__top,
   .intro__lists,

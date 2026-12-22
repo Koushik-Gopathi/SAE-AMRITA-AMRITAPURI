@@ -103,22 +103,6 @@
   will-change: clip-path;
 }
 
-.vhero__card-label {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: calc(16% - 2.4em);
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-body);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--fg-secondary);
-}
-
 .vhero__meta {
   position: absolute;
   z-index: 1;
@@ -141,8 +125,7 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #ffffff;
-  opacity: 1;
+  opacity: 0.9;
 }
 
 .vhero__scroll {
@@ -188,9 +171,5 @@
     --card-top: 26%;
     --card-side: 5%;
     --card-bottom: 26%;
-  }
-
-  .vhero__card-label {
-    bottom: calc(26% - 2.4em);
   }
 }
