@@ -55,8 +55,8 @@
   text-align: center;
   /* Tall, condensed letterforms. */
   transform: scaleY(1.28);
-  /* Soft shadow around the glass letters, lifting them off the video. */
-  filter: drop-shadow(0 0.03em 0.12em rgba(0, 0, 0, 0.35));
+  /* Lift the solid white title cleanly off bright and dark video frames. */
+  filter: drop-shadow(0 0.04em 0.14em rgba(0, 0, 0, 0.55));
 }
 
 .vhero__line {
@@ -77,21 +77,13 @@
   will-change: transform;
 }
 
-/* Glass letters: a faint frosted fill with a light sheen and a bright edge, so the video
-   stays visible through every letter. */
+/* Solid opaque white lettering for the main hero title. */
 .vhero__char {
-  color: transparent;
-  background-image: linear-gradient(
-    125deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(255, 255, 255, 0.34) 35%,
-    rgba(255, 255, 255, 0.26) 55%,
-    rgba(255, 255, 255, 0.4) 78%,
-    rgba(255, 255, 255, 0.32) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-stroke: max(1px, 0.01em) rgba(255, 255, 255, 0.8);
+  color: #ffffff;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-stroke: 0;
 }
 
 /* The video and its shade sit in a frame that closes into a rounded card as the visitor
@@ -149,7 +141,8 @@
   font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  opacity: 0.9;
+  color: #ffffff;
+  opacity: 1;
 }
 
 .vhero__scroll {

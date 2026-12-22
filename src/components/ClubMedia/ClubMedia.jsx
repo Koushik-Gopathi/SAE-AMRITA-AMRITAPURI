@@ -46,7 +46,7 @@ export default function ClubMedia({ club, variant = 'card' }) {
       <div className="club-media__shade" aria-hidden="true" />
       <div className="club-media__stripes" aria-hidden="true" />
 
-      <span className="club-media__badge">{club.category}</span>
+      {variant !== 'card' && <span className="club-media__badge">{club.category}</span>}
 
       <div className="club-media__center">
         {club.logo ? (
