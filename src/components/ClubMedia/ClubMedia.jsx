@@ -40,11 +40,16 @@ export default function ClubMedia({ club, variant = 'card' }) {
   return (
     <div className={`club-media club-media--${variant}`}>
       {club.photo && (
-        <img src={club.photo} alt="" className="club-media__photo" loading={eager ? 'eager' : 'lazy'} />
+        <img
+          src={club.photo}
+          alt=""
+          className="club-media__photo"
+          style={club.photoPosition ? { objectPosition: club.photoPosition } : undefined}
+          loading={eager ? 'eager' : 'lazy'}
+        />
       )}
 
       <div className="club-media__shade" aria-hidden="true" />
-      <div className="club-media__stripes" aria-hidden="true" />
 
       {variant !== 'card' && <span className="club-media__badge">{club.category}</span>}
 
