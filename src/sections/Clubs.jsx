@@ -49,7 +49,6 @@ export default function Clubs() {
                 </div>
 
                 <div className="club-tile__body">
-                  <span className="club-tile__kicker">{club.category}</span>
                   <h3 className="club-tile__name">{club.name}</h3>
                   <p className="club-tile__desc">{club.shortDescription}</p>
 

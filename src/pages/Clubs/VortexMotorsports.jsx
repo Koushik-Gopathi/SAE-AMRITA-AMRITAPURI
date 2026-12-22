@@ -4,6 +4,11 @@ import { getClubById } from '../../data/clubs.js'
 
 const club = getClubById('vortex-motorsports')
 
+const ABOUT_PARAGRAPHS = [
+  'A 30-member team across mechanical, automotive, electrical, electronics, computer science, and management, Vortex executes every stage in-house—from concept and simulation to fabrication, track validation, and race operations.',
+  'Born from SAE Amrita with milestones across SAE SUPRA, IIT Kharagpur Kshitij, and Formula Hybrid, Vortex builds hands-on engineering skill that prepares members for the automotive and mobility industries.',
+]
+
 /**
  * Vortex Motorsports content, from the Vortex Amrita Racing sponsorship proposal (2027).
  * Section `type`s are rendered by ClubDetailLayout; `render` overrides that for custom blocks.
@@ -17,8 +22,8 @@ const SECTIONS = [
     title: 'Forged by experience. Driven by innovation.',
     content: {
       paragraphs: [
-        'Vortex Amrita Racing is the Formula Student team of SAE Amritapuri. It is not just a racing team but a performance-driven engineering platform built to compete, validate and lead, designing and building a formula-style race car for SAE SUPRA 2027.',
-        'The team carries forward a motorsport legacy of more than 15 years at Amrita Vishwa Vidyapeetham. Built on the foundations of Asphalt Racing Amrita, it brings accumulated experience, technical maturity and a renewed focus on performance-driven engineering. That legacy is defined less by history than by the standards, processes and engineering discipline carried into every new season.',
+        'Vortex Amrita Racing is SAE Amritapuri’s Formula Student team—a performance-driven engineering platform designing and building a formula-style race car to compete, validate, and lead at SAE SUPRA 2027.',
+        'Carrying forward 15+ years of motorsport at Amrita Vishwa Vidyapeetham on the foundations of Asphalt Racing Amrita, the team channels hard-won experience into strict processes and engineering discipline every season.',
       ],
     },
   },
@@ -29,25 +34,18 @@ const SECTIONS = [
     eyebrow: 'Who we are',
     title: 'Thirty engineers, six disciplines',
     content: {
-      paragraphs: [
-        'Vortex is a 30-member interdisciplinary team of students from mechanical, automotive, electrical, electronics, computer science and management backgrounds. Every member contributes directly to design, fabrication, testing, validation and race operations. Every phase of development, from concept and simulation to fabrication, testing and on-track validation, is carried out entirely by the team.',
-        'The team grew out of SAE Amrita, the SAEINDIA student chapter at Amritapuri, and its journey includes SAE SUPRA, IIT Kharagpur Kshitij and Formula Hybrid. Beyond racing, Vortex is a platform for applied engineering, hands-on innovation and professional growth, preparing its members for the automotive and mobility industries.',
-      ],
+      paragraphs: ABOUT_PARAGRAPHS,
       // Photos open beside the text (split reveal); each group brings its paragraph forward.
       panels: [
         {
-          paragraphs: [
-            'Vortex is a 30-member interdisciplinary team of students from mechanical, automotive, electrical, electronics, computer science and management backgrounds. Every member contributes directly to design, fabrication, testing, validation and race operations. Every phase of development, from concept and simulation to fabrication, testing and on-track validation, is carried out entirely by the team.',
-          ],
+          paragraphs: [ABOUT_PARAGRAPHS[0]],
           photos: [
             { src: '/images/team-amritapuri.jpg', alt: 'The formula team with their car at the Amritapuri campus' },
             { src: '/images/cars/supra-2017.jpg', alt: 'The 2017 SAE SUPRA car' },
           ],
         },
         {
-          paragraphs: [
-            'The team grew out of SAE Amrita, the SAEINDIA student chapter at Amritapuri, and its journey includes SAE SUPRA, IIT Kharagpur Kshitij and Formula Hybrid. Beyond racing, Vortex is a platform for applied engineering, hands-on innovation and professional growth, preparing its members for the automotive and mobility industries.',
-          ],
+          paragraphs: [ABOUT_PARAGRAPHS[1]],
           photos: [
             { src: '/images/cars/formula-hybrid-2019.jpg', alt: 'The 2019 Formula Hybrid car' },
             { src: '/images/cars/supra-2015.jpg', alt: 'The 2015 SAE SUPRA car' },
