@@ -33,9 +33,10 @@ export const CLUBS = [
       'The go-karting team. Students design, fabricate and race karts at national championships, and the foundation the Vortex formula programme was built on.',
     path: '/clubs/asphalt-racing',
     discipline: 'kart',
-    logo: '/images/logos/asphalt-racing.jpg',
+    logo: '/images/logos/asphalt-racing.webp',
     logoShape: 'round',
-    photo: null,
+    photo: '/images/cars/asphalt-kart.jpg',
+    photoPosition: 'center 56%',
   },
   {
     id: 'cross-crew',
@@ -49,7 +50,8 @@ export const CLUBS = [
     discipline: 'offroad',
     logo: '/images/logos/cross_crew.webp',
     logoShape: 'wide',
-    photo: null,
+    photo: '/images/cars/cross-crew-bike-big.webp',
+    photoPosition: 'center center',
   },
 ]
 

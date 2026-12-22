@@ -95,10 +95,12 @@
   border-radius: 50%;
 }
 
-/* Smaller logo specifically for Cross Crew */
+/* Larger sizing for Cross Crew badge to match Vortex and Asphalt visual weight */
 .club-media__logo--offroad {
-  width: 60%;
-  max-height: 85%;
+  width: auto;
+  height: 104%;
+  max-width: none;
+  max-height: none;
   object-fit: contain;
 }
 
