@@ -70,7 +70,7 @@
   font-size: clamp(0.9rem, 1.6vw, 1.5rem);
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--red);
+  color: var(--red-text);
   line-height: 1;
 }
 

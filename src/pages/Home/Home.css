@@ -130,7 +130,7 @@
   font-weight: 600;
   font-size: 0.68rem;
   letter-spacing: 0.2em;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .home__model-hint {
@@ -308,7 +308,7 @@
   font-weight: 900;
   font-style: italic;
   letter-spacing: 0.015em;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* ---------- Subtitle (typed F1 telemetry copy) ---------- */

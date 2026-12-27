@@ -8,13 +8,15 @@
 
   --fg: #F5F5F5;
   --fg-secondary: #B5B5B8;
-  --muted: #85858B;
+  --muted: #9B9BA1;
 
   --border: #303035;
   --border-strong: rgba(245, 245, 245, 0.24);
   --marquee-stroke: rgba(245, 245, 245, 0.34);
 
   --red: #d90000;
+  /* Red for small text: brighter than --red so it stays readable on the dark background. */
+  --red-text: #ff4a4a;
   --red-glow: rgba(217, 0, 0, 0.28);
   --hero-glow: rgba(217, 0, 0, 0.14);
   --grid-line: rgba(255, 255, 255, 0.035);
@@ -60,6 +62,7 @@
   --marquee-stroke: rgba(23, 32, 51, 0.38);
 
   --red: #d90000;
+  --red-text: #c40000;
   --red-glow: rgba(217, 0, 0, 0.22);
   --hero-glow: rgba(225, 6, 0, 0.08);
   --grid-line: rgba(0, 0, 0, 0.025);

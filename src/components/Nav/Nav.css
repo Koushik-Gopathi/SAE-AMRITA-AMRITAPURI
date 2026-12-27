@@ -208,7 +208,7 @@
 }
 
 .nav__drawer a.is-active {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* ---------- RESPONSIVE ---------- */

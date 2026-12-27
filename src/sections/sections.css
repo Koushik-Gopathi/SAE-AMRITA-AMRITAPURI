@@ -25,7 +25,7 @@
 }
 
 .section-heading__eyebrow span {
-  color: var(--red);
+  color: var(--red-text);
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -97,7 +97,7 @@ img {
 
 .marquee__track span::after {
   content: '◆';
-  color: var(--red);
+  color: var(--red-text);
   font-size: 0.5em;
   margin-left: 1.2em;
   vertical-align: middle;
@@ -294,7 +294,7 @@ img {
 }
 
 .project__date {
-  color: var(--red);
+  color: var(--red-text);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -362,7 +362,7 @@ img {
 }
 
 .project__more span {
-  color: var(--red);
+  color: var(--red-text);
   margin-left: 6px;
 }
 
@@ -436,7 +436,7 @@ img {
 }
 
 .timeline__date {
-  color: var(--red);
+  color: var(--red-text);
   font-size: 0.75rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -573,7 +573,7 @@ img {
 }
 
 .faculty__role {
-  color: var(--red);
+  color: var(--red-text);
   font-size: 0.85rem;
   margin: 4px 0 10px;
 }
@@ -665,7 +665,7 @@ img {
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
   margin-bottom: 14px;
 }
 
@@ -722,7 +722,7 @@ img {
 }
 
 .footer__dot {
-  color: var(--red);
+  color: var(--red-text);
   margin: 0 0.15em;
 }
 
@@ -834,7 +834,7 @@ img {
 
 /* Event date */
 .ventures-section .timeline__date {
-  color: var(--red);
+  color: var(--red-text);
   font-family: var(--font-body);
   font-weight: 800;
   letter-spacing: 0.08em;

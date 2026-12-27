@@ -25,7 +25,7 @@
 
 .theme-fab:hover {
   border-color: var(--red);
-  color: var(--red);
+  color: var(--red-text);
   transform: translateY(-2px);
 }
 

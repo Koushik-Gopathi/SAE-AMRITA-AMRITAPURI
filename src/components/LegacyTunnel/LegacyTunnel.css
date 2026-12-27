@@ -99,7 +99,7 @@
   font-family: var(--font-display);
   font-size: 0.95rem;
   letter-spacing: 0.12em;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* 3D space the photos travel through */
@@ -176,7 +176,7 @@
 
 .tunnel__caption span {
   font-weight: 700;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 @media (max-width: 760px) {

@@ -87,7 +87,7 @@
 .club-back-btn:hover {
   border-color: var(--red);
   background: var(--bg-elevated);
-  color: var(--red);
+  color: var(--red-text);
   transform: translateX(-3px);
 }
 
@@ -114,7 +114,7 @@
 }
 
 .club-breadcrumb a:hover {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* ---------- Hero ---------- */
@@ -181,7 +181,7 @@
 .club-section-nav__pill span {
   font-family: var(--font-display);
   font-weight: 800;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .club-section-nav__pill:hover {
@@ -244,7 +244,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .club-placeholder-box__club {
@@ -285,7 +285,7 @@
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.4rem;
-  color: var(--red);
+  color: var(--red-text);
   margin-bottom: 6px;
 }
 
@@ -385,7 +385,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
   margin-bottom: 6px;
 }
 
@@ -421,7 +421,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .club-item-card__badge {
@@ -483,7 +483,7 @@
 }
 
 .club-member-card__role {
-  color: var(--red);
+  color: var(--red-text);
   font-size: 0.85rem;
   margin-top: 4px;
 }
@@ -579,7 +579,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 /* ---------- Vortex Motorsports racing legacy ---------- */
 .vortex-legacy {
@@ -613,7 +613,7 @@
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .vortex-legacy__year p,
@@ -639,7 +639,7 @@
 }
 
 .vortex-legacy__year li::marker {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .vortex-legacy__year strong {
