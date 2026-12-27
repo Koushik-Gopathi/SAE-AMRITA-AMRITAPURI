@@ -45,7 +45,7 @@
   width: 100%;
   text-align: center;
   font-size: 1.8rem;
-  color: var(--red);
+  color: var(--red-text);
   transform: rotate(90deg);
   animation: lstack-pulse 0.6s ease-in-out alternate infinite;
 }
@@ -137,7 +137,7 @@
 .lstack__tile-meta {
   grid-area: meta;
   text-align: right;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .lstack__tile-sub {
@@ -196,7 +196,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   letter-spacing: 0.3em;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .lstack__wrap {
@@ -267,7 +267,7 @@
 .lstack__label span:first-child {
   font-size: 1.1rem;
   font-weight: 700;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .lstack__label span:last-child {
@@ -294,7 +294,7 @@
   font-weight: 500;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 /* ---------- Phones ---------- */

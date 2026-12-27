@@ -64,7 +64,7 @@
 .cm-lap__num {
   font-size: 1.6rem;
   font-weight: 800;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .cm-lap__total {
@@ -266,7 +266,7 @@
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--red);
+  color: var(--red-text);
 }
 
 .cm-show__body strong {
@@ -385,7 +385,7 @@
 }
 
 .cm-show__num {
-  color: var(--red);
+  color: var(--red-text);
 }
 
 @media (max-width: 899px) {

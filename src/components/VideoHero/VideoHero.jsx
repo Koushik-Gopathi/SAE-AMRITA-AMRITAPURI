@@ -2,12 +2,6 @@ import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import './VideoHero.css'
 
-/*
- * Full-screen video hero. A giant white title sits over the team's reel: its letters rise
- * into place once the intro finishes, then, as the visitor scrolls, the letters lift away
- * at staggered speeds while the full-screen video shrinks into a rounded card, which then
- * scrolls up with the page into the About section.
- */
 
 const LINES = ['SAE', 'AMRITAPURI']
 const EASE = [0.22, 1, 0.36, 1]
@@ -90,7 +84,6 @@ export default function VideoHero({ ready }) {
             SAEINDIA Collegiate Club · Amrita Vishwa Vidyapeetham
           </motion.p>
           <motion.span className="vhero__scroll" style={{ opacity: metaOpacity }}>
-            Scroll to explore
             <i aria-hidden="true" />
           </motion.span>
         </motion.div>

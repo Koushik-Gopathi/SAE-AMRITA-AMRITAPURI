@@ -137,7 +137,7 @@ const SECTIONS = [
             A dedicated 30-member team represented Amrita Vishwa Vidyapeetham at SAE SUPRA 2016, competing against 89 teams from across India. The team secured an impressive All India Rank (AIR) 40, showcasing its engineering capabilities, teamwork, and technical excellence.
           </p>
 
-          <h4>FORMULA HYBRID London -</h4>
+          <h4>FORMULA HYBRID – NEW HAMPSHIRE, USA</h4>
           <p>
             The team also earned the Second Runner-Up position in the "Hybrid-in-Progress" category, demonstrating its technical capabilities, innovation, and commitment to advancing automotive engineering.
           </p>
@@ -159,7 +159,7 @@ const SECTIONS = [
             The team powered its vehicle with the KTM Duke 390 engine, pushing its performance to the limits through meticulous engineering, vehicle development, and rigorous testing. This achievement reflected the team's technical capabilities, teamwork, and growing presence in the student motorsports arena.
           </p>
 
-          <h4>FORMULA HYBRID – LONDON</h4>
+          <h4>FORMULA HYBRID – NEW HAMPSHIRE, USA</h4>
           <p>
             The team received the prestigious "Gracious Professionalism" Award, presented by automotive giant Fiat Chrysler Automobiles (FCA), in recognition of its professional conduct, engineering approach, and sportsmanship.
           </p>
@@ -172,9 +172,9 @@ const SECTIONS = [
         <article className="vortex-legacy__year">
           <h3>2018 – A Milestone in Our Racing Legacy</h3>
 
-          <h4>FORMULA HYBRID – LONDON</h4>
+          <h4>FORMULA HYBRID – NEW HAMPSHIRE, USA</h4>
           <p>
-            The team proudly represented Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid, London, competing against leading university teams in the Electric Vehicle category.
+            The team proudly represented Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid, New Hampshire, USA, competing against leading university teams in the Electric Vehicle category.
           </p>
 
           <p>
@@ -192,9 +192,9 @@ const SECTIONS = [
         <article className="vortex-legacy__year">
           <h3>2019 – Another Milestone in Our Racing Legacy</h3>
 
-          <h4>FORMULA HYBRID – LONDON</h4>
+          <h4>FORMULA HYBRID – NEW HAMPSHIRE, USA</h4>
           <p>
-            The team once again proudly represented <strong>Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid, London</strong>, competing against leading university teams in the Electric Vehicle category.
+            The team once again proudly represented <strong>Amrita Vishwa Vidyapeetham on the international stage at Formula Hybrid, New Hampshire, USA</strong>, competing against leading university teams in the Electric Vehicle category.
           </p>
 
           <p>

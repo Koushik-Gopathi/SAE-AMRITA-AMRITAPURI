@@ -267,7 +267,7 @@ const EFFECTS = {
     }
     // Pin the whole section (title included) so the push ends on "title + links".
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: section, start: 'top top+=80', end: '+=140%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: section, start: 'top top+=80', end: '+=200%', pin: true, scrub: 0.6, invalidateOnRefresh: true },
     })
     layers.forEach((layer, i) => {
       tl.fromTo(
@@ -278,8 +278,11 @@ const EFFECTS = {
       )
     })
     const backdrop = section.querySelector('.cm-zoom__backdrop')
-    if (backdrop) tl.fromTo(backdrop, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, 0.55)
-    tl.fromTo(content, { opacity: 0, scale: 0.88, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'power2.out' }, 0.75)
+    // The photos finish flying out at (layers - 1) * 0.1 + 1. The backdrop fades in under the
+    // last of them, and the text only comes once they have all gone, so it never sits on a photo.
+    const photosGone = layers.length ? (layers.length - 1) * 0.1 + 1 : 0
+    if (backdrop) tl.fromTo(backdrop, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.9, ease: 'power2.out' }, Math.max(0, photosGone - 0.6))
+    tl.fromTo(content, { opacity: 0, scale: 0.88, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'power2.out' }, photosGone)
     tl.to({}, { duration: 0.35 }) // hold on the finished state
   },
 }

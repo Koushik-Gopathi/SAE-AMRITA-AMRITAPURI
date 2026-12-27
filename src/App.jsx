@@ -93,10 +93,11 @@ function AppContent({ ready }) {
   )
 }
 
-// The intro animation plays on every page load (including refresh). Moving between pages
-// inside the site doesn't reload, so it doesn't replay then.
+// The intro animation plays when the site is opened (or refreshed) on the home page only.
+// Opening a club page directly goes straight to that page, and moving between pages inside
+// the site doesn't reload, so it doesn't replay then either.
 export default function App() {
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => window.location.pathname === '/')
 
   // No scrolling the page underneath while the loader is playing.
   useEffect(() => {
